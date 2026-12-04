@@ -9,7 +9,7 @@ export function Prose({ children }: { children: React.ReactNode }) {
       prose-h3:mt-8 prose-h3:text-lg
       prose-p:text-slate-300 prose-li:text-slate-300
       prose-strong:text-white
-      prose-a:text-blue-400 prose-a:font-normal hover:prose-a:text-blue-300
+      prose-a:text-blue-400 prose-a:font-normal prose-a:hover:text-blue-300
       prose-table:text-slate-300 prose-th:text-white
       prose-code:text-blue-300 prose-code:before:content-none prose-code:after:content-none
       prose-hr:border-slate-800"
