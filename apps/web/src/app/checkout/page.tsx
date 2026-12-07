@@ -160,11 +160,7 @@ function CheckoutInner() {
             overlay quoting a different price than the overlay is worse than saying nothing.
             The overlay owns the line items, tax, totals and renewal terms, and is what the
             buyer actually agrees to. */}
-        <Button
-          onClick={openCheckout}
-          disabled={!paddle}
-          className="mt-8 w-full bg-linear-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700"
-        >
+        <Button onClick={openCheckout} disabled={!paddle} className="mt-8 w-full">
           Go to checkout
         </Button>
         <p className="mt-3 text-xs text-slate-500">

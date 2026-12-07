@@ -34,5 +34,3 @@ export function UserAvatar({ user, size = 32 }: { user: NavUser; size?: number }
     </div>
   );
 }
-
-export const loginButtonClass = 'bg-brand hover:bg-blue-600 text-white border-0';

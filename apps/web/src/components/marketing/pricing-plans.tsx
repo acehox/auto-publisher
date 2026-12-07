@@ -114,14 +114,7 @@ function PlanCard({
           ))}
         </ul>
 
-        <Button
-          size="lg"
-          className={cn(
-            'w-full border-0 text-white',
-            band ? 'bg-brand hover:bg-blue-600' : 'bg-slate-800 hover:bg-slate-700'
-          )}
-          asChild
-        >
+        <Button size="lg" variant={band ? 'default' : 'secondary'} className="w-full" asChild>
           <Link href={`/dashboard?upgrade=${price.interval}`}>Choose {name}</Link>
         </Button>
       </div>

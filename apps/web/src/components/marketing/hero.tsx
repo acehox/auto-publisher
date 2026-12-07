@@ -16,8 +16,7 @@ import { InviteBotButton } from './invite-bot-button';
 const frameClass = 'mx-auto max-w-7xl px-4 pt-32 pb-24 sm:px-6 lg:px-8 lg:pt-40';
 const gridClass = 'grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:gap-16';
 
-const secondaryCtaClass =
-  'rounded-lg border-slate-700 bg-transparent px-6 text-slate-200 hover:bg-slate-800 hover:text-white';
+const secondaryCtaClass = 'rounded-lg px-6';
 
 /**
  * The server count lives here and nowhere else on the page: a quantified claim has to be one we

@@ -463,7 +463,7 @@ function UpgradeCard({ guildId, guildName }: { guildId: string; guildName: strin
                 <Button
                   size="sm"
                   onClick={() => setMigrateOpen(true)}
-                  className="bg-amber-500 text-slate-950 hover:bg-amber-400"
+                  variant="warning"
                 >
                   {Copy.legacy.migrateNow}
                 </Button>

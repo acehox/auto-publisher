@@ -6,11 +6,7 @@ import { cn } from '@/lib/utils';
 export function GuideInviteButton({ className }: { className?: string }) {
   return (
     <div className={cn('not-prose', className)}>
-      <InviteBotButton
-        size="lg"
-        className="border-0 bg-linear-to-r from-blue-500 to-blue-600 text-white shadow-lg shadow-blue-500/30 hover:from-blue-600 hover:to-blue-700 hover:shadow-blue-500/50"
-        showDashboardNudge
-      >
+      <InviteBotButton size="lg" showDashboardNudge>
         <Plus className="h-5 w-5" />
         Invite Auto Publisher
       </InviteBotButton>

@@ -254,11 +254,7 @@ function LegacyCard({
           </p>
 
           <div className="mt-3 flex flex-wrap items-center gap-4">
-            <Button
-              size="sm"
-              onClick={() => setModalOpen(true)}
-              className="bg-amber-500 text-slate-950 hover:bg-amber-400"
-            >
+            <Button size="sm" onClick={() => setModalOpen(true)} variant="warning">
               {Copy.legacy.migrateNow}
             </Button>
             <Link
