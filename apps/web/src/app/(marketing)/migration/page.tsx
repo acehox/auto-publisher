@@ -1,27 +1,22 @@
 import {
   ArrowRight,
   Bot,
-  Clock,
-  Filter,
   LayoutDashboard,
   ListChecks,
   MessageCircle,
-  RotateCwFadingClock,
   ShieldCheck,
   Terminal,
-  TriangleAlert,
-  Zap,
 } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LegacyTag } from '@/components/legacy-tag';
+import { FeatureRow } from '@/components/marketing/feature-row';
 import { InviteBotButton } from '@/components/marketing/invite-bot-button';
-import { IconTile } from '@/components/marketing/premium/feature-section';
-import { FiltersDemo } from '@/components/marketing/premium/filters-demo';
-import { RolloverDemo } from '@/components/marketing/premium/rollover-demo';
+import { FilterPicture, RolloverPicture } from '@/components/marketing/premium-pictures';
 import { Button } from '@/components/ui/button';
 import { legacySunsetLabel, links } from '@/lib/constants';
+import { FILTER_SOURCES, HOURLY_LIMIT_SENTENCE, PREMIUM_FEATURES } from '@/lib/plans';
 import { getSiteConfig } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 
@@ -31,7 +26,7 @@ export const metadata: Metadata = {
   title: 'Migration Guide',
   alternates: { canonical: '/migration' },
   description:
-    'Welcome to the New Era of Auto Publisher: near-instant publishing, a web dashboard, slash commands and Premium extras. Migrate your server in three steps.',
+    'Welcome to the New Era of Auto Publisher: near-instant publishing, a web dashboard and slash commands. Migrate your server in three steps.',
 };
 
 const PRIMARY_BUTTON =
@@ -65,16 +60,15 @@ const steps: { title: string; description: ReactNode }[] = [
     title: 'Choose your channels',
     description: (
       <>
-        In the dashboard, click <span className="font-medium text-slate-200">Migrate now</span> and
-        select the channels to keep.
+        Click <span className="font-medium text-slate-200">Migrate now</span> and choose the
+        channels to keep.
       </>
     ),
   },
 ];
 
 const improvements: {
-  icon: typeof Zap;
-  iconClassName?: string;
+  icon: typeof Bot;
   title: string;
   description: string;
 }[] = [
@@ -103,14 +97,6 @@ const improvements: {
   },
 ];
 
-const premiumExtras: (typeof improvements)[number] = {
-  icon: Zap,
-  iconClassName: 'fill-yellow-500 text-yellow-500',
-  title: 'Premium extras',
-  description:
-    "Rollover publishes the messages Discord's hourly limit held back, as soon as it resets. Filters publish only the messages you choose.",
-};
-
 function Code({ children }: { children: ReactNode }) {
   return <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-200">{children}</code>;
 }
@@ -130,35 +116,46 @@ function SectionHeading({ children }: { children: ReactNode }) {
   return <h2 className="text-balance text-2xl font-bold text-white sm:text-3xl">{children}</h2>;
 }
 
-function PremiumFeature({
-  icon,
-  color,
-  name,
-  title,
-  children,
-  visual,
+const { rollover, filters } = PREMIUM_FEATURES;
+
+type TimelineTone = 'now' | 'current' | 'deadline';
+
+const timelineDot: Record<TimelineTone, string> = {
+  now: 'border-2 border-blue-400 bg-slate-950',
+  current: 'bg-blue-500 ring-4 ring-blue-500/20',
+  deadline: 'border-2 border-amber-400 bg-slate-950',
+};
+
+/** Vertical on a phone, horizontal from `md`: the line runs through the dots either way. */
+function Timeline({
+  items,
 }: {
-  icon: typeof Filter;
-  color: 'blue' | 'purple';
-  name: string;
-  title: string;
-  children: ReactNode;
-  visual: ReactNode;
+  items: { tone: TimelineTone; label: string; title: string; children: ReactNode }[];
 }) {
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <div className="mb-4 flex items-center gap-3">
-          <IconTile icon={icon} color={color} />
-          <span className="text-sm font-semibold uppercase tracking-wide text-slate-400">
-            {name}
-          </span>
-        </div>
-        <h3 className="mb-2 text-balance text-xl font-bold text-white">{title}</h3>
-        <p className="max-w-[65ch] text-slate-400">{children}</p>
-      </div>
-      {visual}
-    </div>
+    <ol className="relative grid gap-10 text-left before:absolute before:top-3 before:bottom-3 before:left-[7px] before:w-px before:bg-slate-700 md:grid-cols-3 md:gap-8 md:text-center md:before:top-2 md:before:right-[16.6%] md:before:bottom-auto md:before:left-[16.6%] md:before:h-px md:before:w-auto md:before:bg-linear-to-r md:before:from-slate-700 md:before:via-slate-700 md:before:to-amber-500/60">
+      {items.map(item => (
+        <li key={item.label} className="relative pl-9 md:pl-0 md:pt-10">
+          <span
+            aria-hidden
+            className={cn(
+              'absolute top-1 left-0 size-4 rounded-full md:top-0 md:left-1/2 md:-translate-x-1/2',
+              timelineDot[item.tone]
+            )}
+          />
+          <p
+            className={cn(
+              'font-semibold text-sm',
+              item.tone === 'deadline' ? 'text-amber-300' : 'text-blue-400'
+            )}
+          >
+            {item.label}
+          </p>
+          <h2 className="mt-1 font-semibold text-lg text-white">{item.title}</h2>
+          <div className="mt-2 text-slate-400">{item.children}</div>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -175,7 +172,6 @@ export default async function MigrationPage() {
           description:
             'Everything now lives in the main Auto Publisher, including what Auto Publisher 2 and Auto Publisher 3 offered.',
         },
-        premiumExtras,
       ]
     : improvements;
 
@@ -187,94 +183,95 @@ export default async function MigrationPage() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <section className="grid items-center gap-12 pt-32 pb-14 md:grid-cols-2 lg:gap-16">
-          <div className="text-center md:text-left">
-            <h1 className="mb-6 text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
-              Welcome to the New Era
-            </h1>
-            <p className="mx-auto mb-8 max-w-xl text-pretty text-lg text-slate-300 sm:text-xl md:mx-0">
-              Auto Publisher is rebuilt for near-instant publishing and easier control. Switch your
-              server over in three steps.
-            </p>
-            <p className="mb-8 inline-flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-amber-200">
-              <Clock className="size-5 shrink-0 text-amber-400" aria-hidden="true" />
-              <span>
-                Switch over before legacy mode ends on{' '}
-                <span className="whitespace-nowrap font-bold text-white">{sunsetLabel}</span> to
-                keep publishing.
-              </span>
-            </p>
-            <div className="flex flex-col items-center gap-4 md:items-start">
-              <div className="flex flex-wrap items-center justify-center gap-3 md:justify-start">
-                <MigrateButton />
-                <Button size="xl" variant="outline" asChild>
-                  <Link href="#whats-new">See what&apos;s new</Link>
-                </Button>
-              </div>
-              <p className="text-sm text-slate-400">
-                Your channels keep publishing while you migrate.
-              </p>
-            </div>
+        <section className="pt-32 pb-16 text-center">
+          <h1 className="text-balance font-bold text-4xl text-white leading-tight sm:text-5xl lg:text-6xl">
+            Welcome to the New Era
+          </h1>
+          <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg text-slate-300 sm:text-xl">
+            Auto Publisher is rebuilt for near-instant publishing and easier control. Switch your
+            server over before legacy mode ends on{' '}
+            <span className="whitespace-nowrap font-semibold text-amber-300">{sunsetLabel}</span>.
+          </p>
+          <div className="mt-8 flex justify-center">
+            <MigrateButton />
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
-            <h2 className="mb-6 text-xl font-bold text-white">How to migrate</h2>
-            <ol className="space-y-6">
-              {steps.map((step, index) => (
-                <li key={step.title} className="flex items-start gap-4">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-blue-500/10 font-semibold text-blue-400">
-                    {index + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-lg font-medium text-white">{step.title}</h3>
-                    <p className="text-slate-400">{step.description}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-8 border-t border-slate-800 pt-6 text-sm text-slate-400">
-              <span className="font-medium text-slate-200">Prefer Discord?</span> Run{' '}
-              <Code>/ap enable</Code> in each channel you want to keep. Your server migrates when
-              you enable its first channel, and from then on only enabled channels publish.
-            </p>
+          <div className="mx-auto mt-16 max-w-5xl">
+            <Timeline
+              items={[
+                {
+                  tone: 'now',
+                  label: 'Today',
+                  title: 'Legacy mode still publishes',
+                  children:
+                    'Nothing changes until you migrate. Your channels keep publishing while you do.',
+                },
+                {
+                  tone: 'current',
+                  label: 'Your turn',
+                  title: 'You migrate in 3 steps',
+                  children: (
+                    <div className="md:mx-auto md:w-fit md:text-left">
+                      <ol className="space-y-2">
+                        {steps.map((step, index) => (
+                          <li key={step.title} className="flex items-baseline gap-2">
+                            <span className="font-semibold text-blue-400">{index + 1}.</span>
+                            <span>{step.description}</span>
+                          </li>
+                        ))}
+                      </ol>
+                      <p className="mt-3">
+                        Or run <Code>/ap enable</Code> in each channel you want to keep.
+                      </p>
+                    </div>
+                  ),
+                },
+                {
+                  tone: 'deadline',
+                  label: sunsetLabel,
+                  title: 'Legacy mode ends',
+                  children: isPublicInstance ? (
+                    <>
+                      <p>
+                        Auto Publisher 2 and Auto Publisher 3 retire the same day. If you use them,
+                        invite the main Auto Publisher and choose its channels.
+                      </p>
+                      <InviteBotButton
+                        variant="link"
+                        showDashboardNudge
+                        className="mt-2 h-auto p-0 text-base text-blue-400 hover:text-blue-300"
+                      >
+                        Invite Auto Publisher
+                      </InviteBotButton>
+                    </>
+                  ) : (
+                    'Migrate before then to keep publishing.'
+                  ),
+                },
+              ]}
+            />
           </div>
         </section>
 
-        {isPublicInstance && (
-          <section className="py-6">
-            <div className="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-              <div className="flex items-start gap-3">
-                <TriangleAlert
-                  className="mt-0.5 size-5 shrink-0 text-amber-400"
-                  aria-hidden="true"
-                />
-                <p className="max-w-[65ch] text-slate-300">
-                  <span className="font-semibold text-white">
-                    Using Auto Publisher 2 or Auto Publisher 3?
-                  </span>{' '}
-                  These bots retire on{' '}
-                  <span className="whitespace-nowrap font-semibold text-white">{sunsetLabel}</span>.
-                  Invite the main Auto Publisher, choose its channels, then remove the old bot.
-                </p>
-              </div>
-              <InviteBotButton showDashboardNudge>Invite Auto Publisher</InviteBotButton>
-            </div>
-          </section>
-        )}
-
-        <section id="whats-new" className="grid scroll-mt-24 gap-10 py-14 md:grid-cols-2 lg:gap-16">
+        <section
+          id="whats-new"
+          className="grid scroll-mt-24 gap-10 border-slate-800 border-t py-16 md:grid-cols-2 lg:gap-16"
+        >
           <div>
-            <SectionHeading>What you get when you migrate</SectionHeading>
+            <SectionHeading>What&apos;s new</SectionHeading>
             <p className="mt-4 max-w-[65ch] text-lg leading-relaxed text-slate-300">
               We rebuilt how publishing works, so Auto Publisher does only the work you want and
               does it reliably.
             </p>
           </div>
-          <dl className="divide-y divide-slate-800 border-y border-slate-800">
+          <dl className="divide-y divide-slate-800">
             {items.map(improvement => (
-              <div key={improvement.title} className="flex items-start gap-4 py-5">
+              <div
+                key={improvement.title}
+                className="flex items-start gap-4 py-5 first:pt-0 last:pb-0"
+              >
                 <improvement.icon
-                  className={cn('mt-0.5 size-6 shrink-0 text-blue-400', improvement.iconClassName)}
+                  className="mt-0.5 size-6 shrink-0 text-blue-400"
                   aria-hidden="true"
                 />
                 <div>
@@ -288,51 +285,34 @@ export default async function MigrationPage() {
 
         {/* Premium does not exist on a self-host. */}
         {isPublicInstance && (
-          <section id="premium" className="scroll-mt-24 py-14">
-            <h2 className="flex items-center gap-3 text-2xl font-bold text-white sm:text-3xl">
-              <Zap className="size-7 shrink-0 fill-yellow-500 text-yellow-500" aria-hidden="true" />
-              Go further with Premium
-            </h2>
-            <p className="mt-3 max-w-[65ch] text-lg text-slate-400">
-              Rollover and message filters, built into Auto Publisher Premium. Upgrade any time
-              after you migrate.
-            </p>
-
-            <div className="mt-12 grid gap-14 lg:grid-cols-2 lg:gap-16">
-              <PremiumFeature
-                icon={RotateCwFadingClock}
-                color="blue"
-                name="Rollover"
+          <section aria-label={`${rollover.name} and ${filters.name}`} className="pb-16">
+            {/* Two subgrid rows: the titles line up and both pictures end level. */}
+            <ul className="grid gap-14 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-6">
+              <FeatureRow
+                layout="stacked"
+                eyebrow={rollover.label}
                 title="Busy channels keep publishing"
-                visual={<RolloverDemo />}
-              >
-                Discord limits each channel to 10 published messages per hour. Premium publishes the
-                rest once the limit resets, in the order they were posted, for up to 24 hours.
-              </PremiumFeature>
-              <PremiumFeature
-                icon={Filter}
-                color="purple"
-                name="Message filters"
+                body={`${HOURLY_LIMIT_SENTENCE} ${rollover.name} publishes the rest once the limit resets, in the order they were posted.`}
+                picture={<RolloverPicture />}
+              />
+              <FeatureRow
+                layout="stacked"
+                eyebrow={filters.label}
                 title="Publish only what you choose"
-                visual={<FiltersDemo />}
+                body={`Give each channel a filter. Only messages that match it are published, including embeds from ${FILTER_SOURCES}.`}
+                picture={<FilterPicture />}
+              />
+            </ul>
+            <p className="mt-8 text-slate-400 text-sm">
+              {rollover.name} and {filters.name} are part of Premium. The Free plan publishes in up
+              to {freeChannelLimit} channels.{' '}
+              <Link
+                href="/premium"
+                className="text-blue-400 underline-offset-4 hover:text-blue-300 hover:underline"
               >
-                Give each channel a filter. Only messages that match it are published. It works on
-                embeds from RSS, GitHub and news bots too.
-              </PremiumFeature>
-            </div>
-
-            <div className="mt-14 flex flex-col gap-x-6 gap-y-4 sm:flex-row sm:items-center">
-              <Button size="xl" asChild>
-                <Link href="/premium">
-                  See Premium plans
-                  <ArrowRight />
-                </Link>
-              </Button>
-              <p className="text-sm text-slate-400">
-                Free plan: up to {freeChannelLimit} channels. Premium: unlimited channels and
-                priority support.
-              </p>
-            </div>
+                See plans
+              </Link>
+            </p>
           </section>
         )}
 
