@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Geist, Geist_Mono, Schibsted_Grotesk } from 'next/font/google';
 import { SiteConfigProvider } from '@/components/site-config-context';
 import { ToastProvider } from '@/components/ui/toast';
 import { BRAND_COLOR } from '@/lib/constants';
@@ -13,6 +13,12 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
+  subsets: ['latin'],
+});
+
+// Headings only: a grotesk drawn for a news publisher, for a product that publishes.
+const schibstedGrotesk = Schibsted_Grotesk({
+  variable: '--font-schibsted-grotesk',
   subsets: ['latin'],
 });
 
@@ -49,29 +55,10 @@ export default async function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${geistSans.className} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${schibstedGrotesk.variable} ${geistSans.className} antialiased`}
       >
         <SiteConfigProvider config={siteConfig}>
-          <div className="relative min-h-screen overflow-hidden bg-slate-950">
-            {/* Radial blue glow */}
-            <div
-              className="pointer-events-none fixed inset-0 z-0"
-              style={{
-                background:
-                  'radial-gradient(1100px 620px at 72% -6%, rgba(47,107,255,.20), transparent 60%), radial-gradient(900px 560px at 8% 8%, rgba(59,130,246,.12), transparent 55%)',
-              }}
-            />
-            {/* Faint grid */}
-            <div
-              className="pointer-events-none fixed inset-0 z-0 opacity-50"
-              style={{
-                backgroundImage:
-                  'linear-gradient(rgba(120,150,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(120,150,255,.05) 1px, transparent 1px)',
-                backgroundSize: '56px 56px',
-                maskImage: 'radial-gradient(900px 520px at 60% 0%, #000, transparent 75%)',
-                WebkitMaskImage: 'radial-gradient(900px 520px at 60% 0%, #000, transparent 75%)',
-              }}
-            />
+          <div className="relative min-h-screen overflow-clip bg-slate-950">
             {children}
             <ToastProvider />
           </div>

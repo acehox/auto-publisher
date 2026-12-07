@@ -254,9 +254,9 @@ export function ConditionRow({
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <Button
-                  variant="outline"
+                  variant="field"
                   disabled={disabled || !rolesKnown}
-                  className="h-9 w-full justify-between border-slate-700 bg-slate-800/50 font-normal text-slate-300 hover:bg-slate-800 hover:text-white dark:bg-slate-800/50 dark:hover:bg-slate-800"
+                  className="h-9 w-full justify-between"
                 >
                   {rolesStatus === 'loading'
                     ? 'Loading roles…'

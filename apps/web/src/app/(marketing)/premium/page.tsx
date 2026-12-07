@@ -1,31 +1,31 @@
 import { config, isPublicInstance, premiumTrialEnabled } from '@ap/config';
-import { Filter, RotateCwFadingClock, Zap } from 'lucide-react';
+import { Zap } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { FeaturePoint, FeatureSection } from '@/components/marketing/premium/feature-section';
-import { FiltersDemo } from '@/components/marketing/premium/filters-demo';
+import { FeatureRow } from '@/components/marketing/feature-row';
 import { PremiumPerks } from '@/components/marketing/premium/premium-perks';
-import { RolloverDemo } from '@/components/marketing/premium/rollover-demo';
+import { FilterPicture, RolloverPicture } from '@/components/marketing/premium-pictures';
 import { PricingPlans } from '@/components/marketing/pricing-plans';
 import { PlanComparisonTable } from '@/components/plan-comparison-table';
 import { PromoBanner } from '@/components/promo-banner';
 import { getPriceLists } from '@/lib/api/backend';
 import { values } from '@/lib/constants';
 import { guidePath } from '@/lib/guides';
+import { PREMIUM_FEATURES, ROLLOVER_MAX_HOURS } from '@/lib/plans';
 import { getSiteConfig } from '@/lib/site-config';
 import { formatNumberFull } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'Premium',
-  description:
-    "Auto Publisher Premium gives your Discord server unlimited announcement channels and message filters for each channel, and publishes messages beyond Discord's hourly limit once it resets, for up to 24 hours.",
+  description: `Auto Publisher Premium gives your Discord server unlimited announcement channels and message filters for each channel, and publishes messages beyond Discord's hourly limit once it resets, for up to ${ROLLOVER_MAX_HOURS} hours.`,
   alternates: { canonical: '/premium' },
 };
 
-// čl. 60 st. 2 makes every sentence on this page a contract term. Rollover is best effort
-// within 24h and the queue has no priority (ADR 0001): never "instant", "guaranteed",
-// "unlimited publishing", "bypass", or a support response time.
+const { rollover, filters } = PREMIUM_FEATURES;
+
+// čl. 60 st. 2 makes every sentence on this page a contract term; the claims rules are in
+// `lib/plans.ts`.
 export default async function PremiumPage() {
   // A self-hosted instance has no billing, so there are no plans to sell.
   if (!isPublicInstance) notFound();
@@ -48,10 +48,7 @@ export default async function PremiumPage() {
           Premium
         </p>
         <h1 className="mb-4 text-balance text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-[2.75rem]">
-          Get more from{' '}
-          <span className="bg-linear-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">
-            your announcements.
-          </span>
+          Get more from <span className="text-brand-gradient">your announcements.</span>
         </h1>
         <p className="mx-auto max-w-xl text-base text-slate-300">
           Premium publishes the messages beyond Discord&apos;s hourly limit once it resets, and adds
@@ -73,28 +70,23 @@ export default async function PremiumPage() {
       />
 
       <div className="mx-auto mt-20 max-w-6xl space-y-28">
-        <FeatureSection
+        <FeatureRow
           id="rollover"
-          icon={RotateCwFadingClock}
-          color="blue"
-          eyebrow="Rollover"
+          eyebrow={rollover.label}
           title="Messages past the limit wait their turn"
-          body="Discord limits each channel to 10 published messages per hour. Premium publishes the rest once the limit resets."
-          visual={<RolloverDemo />}
-        >
-          <FeaturePoint>In the order they were posted</FeaturePoint>
-          <FeaturePoint>For up to 24 hours</FeaturePoint>
-        </FeatureSection>
+          body={rollover.body}
+          points={rollover.points}
+          picture={<RolloverPicture />}
+        />
 
-        <FeatureSection
+        <FeatureRow
           id="filters"
-          icon={Filter}
-          color="purple"
-          eyebrow="Message filters"
+          layout="picture-left"
+          eyebrow={filters.label}
           title="Publish only what you choose"
           body={
             <>
-              Give each channel a rule. Only messages that match it are published.{' '}
+              {filters.body}{' '}
               <Link
                 href={guidePath('filter-which-announcements-publish')}
                 className="text-blue-400 underline-offset-4 hover:text-blue-300 hover:underline"
@@ -103,17 +95,18 @@ export default async function PremiumPage() {
               </Link>
             </>
           }
-          visual={<FiltersDemo />}
-          reverse
-        >
-          <FeaturePoint>Match by content, author, mention or webhook</FeaturePoint>
-          <FeaturePoint>Works on embeds from RSS, GitHub and news bots</FeaturePoint>
-        </FeatureSection>
+          points={filters.points}
+          picture={<FilterPicture />}
+        />
 
         <PremiumPerks freeChannelLimit={freeChannelLimit} />
       </div>
 
-      <section aria-label="Plans comparison" className="mx-auto mt-28 max-w-5xl">
+      <section
+        id="compare"
+        aria-label="Plans comparison"
+        className="mx-auto mt-28 max-w-5xl scroll-mt-24"
+      >
         <PlanComparisonTable title="Plans comparison" freeChannelLimit={freeChannelLimit} />
       </section>
     </div>

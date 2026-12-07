@@ -26,6 +26,12 @@ const PREMIUM_PRICES_USD: PlanPrices = {
   year: PREMIUM_PRICE_YEARLY_USD,
 };
 
+/** The one name per interval: the switch, the plan cards, the billing badge and promo headlines. */
+export const BILLING_INTERVAL_LABELS: Record<BillingInterval, string> = {
+  month: 'Monthly',
+  year: 'Yearly',
+};
+
 export const formatUsd = (amount: number): string => `$${amount.toFixed(2)}`;
 
 export const formatEur = (amount: number): string => `€${amount.toFixed(2)}`;
@@ -70,6 +76,7 @@ const referencePriceLine = (interval: BillingInterval): string =>
   `Price on ${REFERENCE_PRICE.label}: ${formatUsd(REFERENCE_PRICE.usd[interval])} (${formatEur(referencePriceEur(interval))}) per ${interval}.`;
 
 export interface PlanPriceDisplay {
+  interval: BillingInterval;
   perMonth: { usd: string; eur: string | null };
   /** The amount charged per billing period. */
   charge: string;
@@ -89,12 +96,41 @@ export const planPriceDisplay = (
   const eur = croatianVisitor ? eurPrices : null;
   const charge = planPriceLabel(interval, eur);
   return {
+    interval,
     perMonth: {
       usd: formatUsd(perMonth(interval, PREMIUM_PRICES_USD)),
       eur: eur && formatEur(perMonth(interval, eur)),
     },
     charge,
-    billing: `Billed ${interval === 'year' ? 'annually' : 'monthly'} at ${charge}.`,
+    billing: `Billed ${BILLING_INTERVAL_LABELS[interval].toLowerCase()} at ${charge}.`,
     reference: croatianVisitor ? referencePriceLine(interval) : null,
   };
 };
+
+/**
+ * `anyServer`: /premium, where no server and no interval are chosen yet, so the trial is stated
+ * as once per server rather than as one the reader still has. `thisServer`: the upgrade card,
+ * shown only when the server's `trialAvailable` says so, with the chosen interval's charge.
+ */
+export type TrialScope = { kind: 'anyServer' } | { kind: 'thisServer'; price: PlanPriceDisplay };
+
+/**
+ * The pre-contractual trial disclosure. The 14-day withdrawal right stays a one-time right only
+ * if the buyer is told at the point of purchase that payment follows the free period (CJEU
+ * C-565/22 Sofatutor); otherwise a second right attaches to the first real charge. Never add a
+ * first-charge date: the upgrade card server-renders, so it would hydrate to another string.
+ */
+export const trialDisclosure = (scope: TrialScope): { offer: string; afterTrial: string } => {
+  const renewal =
+    scope.kind === 'thisServer'
+      ? `at ${scope.price.charge} each ${scope.price.interval}`
+      : 'each billing period';
+  return {
+    offer: `Premium starts with a ${PREMIUM_TRIAL_DAYS}-day free trial, once per server. A payment method is required to start it.`,
+    afterTrial: `When the trial ends, payment is required and Premium renews automatically ${renewal} until you cancel.`,
+  };
+};
+
+/** Duration and termination terms, owed right before the order (ZZP čl. 74 st. 1 → čl. 60 st. 1 t. 21/22). */
+export const renewalTerms = (interval: BillingInterval): string =>
+  `Renews every ${interval} until you cancel. You can cancel any time, and it takes effect at the end of the current billing period.`;

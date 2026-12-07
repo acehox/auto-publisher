@@ -163,8 +163,7 @@ export function ChannelFixDialog({
         <DialogFooter className="sm:justify-end">
           {(hidden || converted) && onRemove && (
             <Button
-              variant="ghost"
-              className="text-red-300 hover:bg-red-500/10 hover:text-red-200"
+              variant="ghost-destructive"
               onClick={() => {
                 setOpen(false);
                 onRemove();

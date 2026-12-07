@@ -283,11 +283,7 @@ export function PremiumWelcomeModal({ guildName, trialing, onClose }: PremiumWel
         </motion.div>
 
         <motion.div {...rise(FEATURES_DONE_AT + 0.08)} className="mt-7">
-          <Button
-            size="xl"
-            onClick={onClose}
-            className="w-full bg-linear-to-r from-violet-600 to-blue-600 text-base text-white shadow-[0_10px_30px_-8px_rgba(139,92,246,0.7)] hover:from-violet-500 hover:to-blue-500 hover:shadow-[0_12px_34px_-8px_rgba(139,92,246,0.9)]"
-          >
+          <Button size="xl" onClick={onClose} className="w-full text-base">
             Start exploring Premium
           </Button>
         </motion.div>

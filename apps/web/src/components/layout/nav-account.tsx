@@ -1,15 +1,14 @@
 import { LayoutDashboard, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { loginWithDiscord, logout } from './nav-auth-actions';
-import { displayNameOf, loginButtonClass, type NavUser, UserAvatar } from './nav-user';
+import { displayNameOf, type NavUser, UserAvatar } from './nav-user';
 
 /** A plain form, so the CTA works before hydration. */
 export function LoginButton({ fullWidth = false }: { fullWidth?: boolean }) {
   return (
     <form action={loginWithDiscord} className={fullWidth ? 'w-full' : undefined}>
-      <Button type="submit" className={cn(fullWidth && 'w-full', loginButtonClass)}>
+      <Button type="submit" className={fullWidth ? 'w-full' : undefined}>
         Log in with Discord
       </Button>
     </form>

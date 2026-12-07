@@ -1,20 +1,19 @@
 import { ArrowRight, BadgeCheck, InfinityIcon, type LucideIcon } from 'lucide-react';
-import { type ICON_TILE, IconTile } from './feature-section';
+import { PREMIUM_FEATURES } from '@/lib/plans';
 
 interface Perk {
   icon: LucideIcon;
-  color: keyof typeof ICON_TILE;
   title: string;
   free: string;
   premium: string;
   body: string;
 }
 
-function PerkCard({ icon, color, title, free, premium, body }: Perk) {
+function PerkCard({ icon: Icon, title, free, premium, body }: Perk) {
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
       <div className="mb-5 flex items-center gap-3">
-        <IconTile icon={icon} color={color} />
+        <Icon aria-hidden className="size-5 text-brand-light" />
         <h3 className="text-xl font-semibold text-white">{title}</h3>
       </div>
       <p className="mb-3 flex flex-wrap items-center gap-2 text-lg font-semibold">
@@ -27,25 +26,24 @@ function PerkCard({ icon, color, title, free, premium, body }: Perk) {
   );
 }
 
-/** Support wording tracks Terms §3.5: same channels on both plans, Premium handled first. Never a response time. */
+const { channels, support } = PREMIUM_FEATURES;
+
 export function PremiumPerks({ freeChannelLimit }: { freeChannelLimit: number }) {
   return (
     <section aria-label="More with Premium" className="grid gap-6 md:grid-cols-2">
       <PerkCard
         icon={InfinityIcon}
-        color="cyan"
-        title="Unlimited channels"
+        title={channels.label}
         free={`Up to ${freeChannelLimit}`}
         premium="Unlimited"
-        body="Auto-publish in as many channels as you want!"
+        body={channels.body}
       />
       <PerkCard
         icon={BadgeCheck}
-        color="purple"
-        title="Priority support"
+        title={support.label}
         free="Standard"
         premium="Priority"
-        body="Your requests are handled first, by email or in our Discord support server."
+        body={support.body}
       />
     </section>
   );

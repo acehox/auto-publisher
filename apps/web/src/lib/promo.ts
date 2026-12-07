@@ -1,5 +1,6 @@
 import type { BillingInterval } from '@ap/api-types';
 import { formatDateLabel } from '@/lib/constants';
+import { BILLING_INTERVAL_LABELS } from '@/lib/pricing';
 
 export interface Promo {
   code: string;
@@ -36,10 +37,8 @@ export function activePromo(now = new Date()): Promo | null {
   return PROMOS.find(promo => today <= promo.lastDay) ?? null;
 }
 
-const INTERVAL_PLAN = { month: 'Monthly', year: 'Annual' } as const;
-
 export function promoHeadline(promo: Promo): string {
-  return `${promo.percentOff}% off ${INTERVAL_PLAN[promo.interval]} Premium`;
+  return `${promo.percentOff}% off ${BILLING_INTERVAL_LABELS[promo.interval]} Premium`;
 }
 
 export function promoDeadline(promo: Promo): string {

@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 
 /**
  * Tab header: title on the left, one optional fact on the right. The right slot
- * carries only what the shell cannot say — the Channels tab's plan cap — because
- * the plan name already lives in the server switcher.
+ * carries only what the shell cannot say, such as the free plan's channel usage on
+ * Subscription, because the plan name already lives in the server switcher.
  */
 export function PageHeader({
   title,

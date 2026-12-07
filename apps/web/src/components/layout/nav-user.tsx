@@ -25,7 +25,7 @@ export function UserAvatar({ user, size = 32 }: { user: NavUser; size?: number }
   }
   return (
     <div
-      className="flex items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-blue-600"
+      className="flex items-center justify-center rounded-full bg-brand"
       style={{ width: size, height: size }}
     >
       <span className="text-white text-xs font-semibold">
@@ -34,6 +34,3 @@ export function UserAvatar({ user, size = 32 }: { user: NavUser; size?: number }
     </div>
   );
 }
-
-export const loginButtonClass =
-  'bg-linear-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 border-0';
