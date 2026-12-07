@@ -16,7 +16,11 @@ const buttonVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
         link: 'text-primary underline-offset-4 hover:underline',
+        'ghost-destructive': 'text-red-300 hover:bg-red-500/10 hover:text-red-200',
         warning: 'bg-amber-500 text-slate-950 hover:bg-amber-400',
+        /** A dropdown trigger that sits among text fields, so it wears their surface (`TagInput`). */
+        field:
+          'border border-slate-700 bg-slate-800/50 font-normal text-slate-300 hover:bg-slate-800 hover:text-white',
       },
       size: {
         default: 'h-9 px-4 py-2 has-[>svg]:px-3',
