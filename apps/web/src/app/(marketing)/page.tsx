@@ -1,9 +1,9 @@
 import { isPublicInstance } from '@ap/config';
 import type { Metadata } from 'next';
+import { Features } from '@/components/marketing/features';
 import { FinalCta } from '@/components/marketing/final-cta';
 import { Hero } from '@/components/marketing/hero';
 import { HowItWorks } from '@/components/marketing/how-it-works';
-import { Stats } from '@/components/marketing/stats';
 import { listingUrls } from '@/lib/constants';
 import { getDiscordEmbedUrl } from '@/lib/discord-embed';
 import { getLogoUrl, getSiteUrl } from '@/lib/site-config';
@@ -53,7 +53,7 @@ export default function Home() {
       <JsonLd data={websiteJsonLd} />
       {organizationJsonLd && <JsonLd data={organizationJsonLd} />}
       <Hero />
-      <Stats />
+      <Features />
       <HowItWorks showGuideCta />
       <FinalCta />
     </>
