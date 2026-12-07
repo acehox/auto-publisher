@@ -1,63 +1,54 @@
-import { ArrowRight, ListTodo, type LucideIcon, Plus, Radio, Send } from 'lucide-react';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { ChannelsVisual } from './how-it-works-channels';
+import { InviteVisual } from './how-it-works-invite';
+import { PublishVisual } from './how-it-works-publish';
+import { Picture } from './picture';
 
-interface Step {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  color: 'blue' | 'purple' | 'cyan' | 'green';
-}
-
-const steps: Step[] = [
+/**
+ * One row from `lg`: two pictures, then one wide picture shared by steps 3 and 4, with each step's
+ * text under its column. Each step stays its own list item; subgrid lines the pictures and texts up
+ * across items. From `md` to `lg` it is two columns, with the wide picture on a row of its own.
+ */
+const steps: { title: string; description: string; layout: string; picture?: ReactNode }[] = [
   {
-    icon: Plus,
     title: 'Invite the bot',
     description: 'Add Auto Publisher to your Discord server in two clicks.',
-    color: 'blue',
+    layout: 'mb-12 md:row-span-2 md:grid md:grid-rows-subgrid lg:mb-0',
+    picture: (
+      <Picture className="flex h-60 items-center justify-center px-6">
+        <InviteVisual />
+      </Picture>
+    ),
   },
   {
-    icon: ListTodo,
     title: 'Pick your channels',
     description: 'Choose which announcement channels should auto-publish.',
-    color: 'purple',
+    layout: 'mb-12 md:row-span-2 md:grid md:grid-rows-subgrid lg:mb-0',
+    picture: (
+      <Picture className="flex h-60 flex-col justify-center">
+        <ChannelsVisual />
+      </Picture>
+    ),
   },
   {
-    icon: Radio,
     title: 'We watch for messages',
     description: 'The moment a message lands in a selected channel, Auto Publisher detects it.',
-    color: 'cyan',
+    // The step text's own top margin completes the gap to step 4 on a phone.
+    layout:
+      'mb-3 md:col-span-2 md:col-start-1 md:row-span-2 md:row-start-3 md:mb-0 md:grid md:grid-cols-subgrid md:grid-rows-subgrid lg:col-start-3 lg:row-start-1',
+    picture: (
+      <Picture className="overflow-hidden md:col-span-2 md:h-60">
+        <PublishVisual />
+      </Picture>
+    ),
   },
   {
-    icon: Send,
-    title: 'Auto-published!',
-    description:
-      "It's published to every server that follows the channel — no manual publishes, ever again.",
-    color: 'green',
+    title: 'Auto-published',
+    description: 'It reaches every server that follows the channel. No manual publishing.',
+    layout: 'md:col-start-2 md:row-start-4 lg:col-start-4 lg:row-start-2',
   },
 ];
-
-const colorMap = {
-  blue: {
-    border: 'border-blue-500/30',
-    gradient: 'from-blue-500 to-blue-600',
-    shadow: 'shadow-blue-500/20',
-  },
-  purple: {
-    border: 'border-purple-500/30',
-    gradient: 'from-purple-500 to-purple-600',
-    shadow: 'shadow-purple-500/20',
-  },
-  cyan: {
-    border: 'border-cyan-500/30',
-    gradient: 'from-cyan-500 to-cyan-600',
-    shadow: 'shadow-cyan-500/20',
-  },
-  green: {
-    border: 'border-green-500/30',
-    gradient: 'from-green-500 to-green-600',
-    shadow: 'shadow-green-500/20',
-  },
-};
 
 interface HowItWorksProps {
   title?: string;
@@ -72,70 +63,36 @@ export function HowItWorks({
   showGuideCta = false,
 }: HowItWorksProps = {}) {
   return (
-    <section id="how-it-works" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-      <div className="text-center mb-16">
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">{title}</h2>
-        <p className="text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto">{description}</p>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-        {steps.map((step, index) => {
-          const colors = colorMap[step.color];
-          return (
-            <div key={step.title} className="relative group">
-              {/* Step number badge */}
-              <div className="absolute -top-3 -left-3 w-8 h-8 bg-linear-to-br from-slate-800 to-slate-900 border border-slate-700 rounded-full flex items-center justify-center text-slate-400 text-sm z-10 font-medium transition-all duration-150 group-hover:scale-110 group-hover:border-slate-600 group-hover:text-white">
-                {index + 1}
-              </div>
-
-              {/* Main card */}
-              <div
-                className={`relative bg-slate-900/50 backdrop-blur-sm border ${colors.border} rounded-2xl p-6 h-full transition-all duration-200 ease-out group-hover:-translate-y-2 group-hover:shadow-2xl group-hover:shadow-${step.color}-500/10 group-hover:border-opacity-80 overflow-hidden`}
-              >
-                {/* Gradient glow effect on hover */}
-                <div
-                  className={`absolute inset-0 bg-linear-to-br ${colors.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-200 rounded-2xl`}
-                />
-
-                {/* Shimmer effect */}
-                <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-500 ease-out bg-linear-to-r from-transparent via-white/5 to-transparent skew-x-12" />
-
-                {/* Icon container */}
-                <div
-                  className={`relative w-12 h-12 lg:w-14 lg:h-14 bg-linear-to-br ${colors.gradient} rounded-xl flex items-center justify-center mb-4 shadow-lg ${colors.shadow} transition-all duration-150 group-hover:scale-110 group-hover:shadow-xl group-hover:rotate-3`}
-                >
-                  <step.icon className="w-6 h-6 lg:w-7 lg:h-7 text-white transition-transform duration-150 group-hover:scale-110" />
-                </div>
-
-                {/* Content */}
-                <h3 className="relative text-lg lg:text-xl font-semibold text-white mb-3 transition-colors duration-150 group-hover:text-white">
-                  {step.title}
-                </h3>
-                <p className="relative text-slate-400 text-sm lg:text-base transition-colors duration-150 group-hover:text-slate-300">
-                  {step.description}
-                </p>
-              </div>
-
-              {/* Connector line between steps */}
-              {index < steps.length - 1 && (
-                <div className="hidden lg:block absolute top-1/2 -right-8 w-8 h-0.5 bg-linear-to-r from-slate-700 to-transparent transition-all duration-150 group-hover:from-slate-500" />
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {showGuideCta && (
-        <div className="mt-14 text-center">
+    <section id="how-it-works" className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+        <h2 className="font-bold text-3xl text-white tracking-[-0.02em] sm:text-4xl">{title}</h2>
+        {showGuideCta && (
           <Link
             href="/how-it-works"
-            className="inline-flex items-center gap-2 font-medium text-blue-400 transition-colors hover:text-blue-300 group"
+            className="font-medium text-blue-400 underline decoration-blue-400/40 underline-offset-4 transition-colors hover:text-blue-300 hover:decoration-blue-300"
           >
             Read the full guide
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
-        </div>
-      )}
+        )}
+      </div>
+      <p className="mt-4 max-w-2xl text-lg text-slate-400">{description}</p>
+
+      <ol className="mt-14 grid md:grid-cols-2 md:gap-x-6 lg:grid-cols-4">
+        {steps.map((step, index) => (
+          <li key={step.title} className={step.layout}>
+            {step.picture}
+            <div className="mt-5 flex gap-3">
+              <span className="font-display font-semibold text-brand-light text-sm tabular-nums leading-7">
+                {index + 1}
+              </span>
+              <div>
+                <h3 className="font-semibold text-lg text-white">{step.title}</h3>
+                <p className="mt-1 text-slate-400 leading-relaxed">{step.description}</p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

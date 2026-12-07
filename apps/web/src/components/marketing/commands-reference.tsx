@@ -1,5 +1,7 @@
+import { isPublicInstance } from '@ap/config';
 import { Copy } from '@ap/copy';
 import { Zap } from 'lucide-react';
+import { SplitSection } from './split-section';
 
 interface Command {
   name: string;
@@ -20,34 +22,33 @@ const commands: Command[] = [
 
 export function CommandsReference() {
   return (
-    <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-      <div className="text-center mb-12">
-        <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">Commands</h2>
-        <p className="text-slate-400 max-w-2xl mx-auto">
-          Manage everything from Discord with slash commands — or use the web dashboard, whichever
-          you prefer.
-        </p>
-      </div>
-
-      <div className="space-y-3">
+    <SplitSection
+      id="commands"
+      title="Commands"
+      intro="Manage Auto Publisher with slash commands in Discord, or make the same changes in the dashboard."
+    >
+      <ul className="divide-y divide-slate-800 rounded-2xl border border-slate-800 bg-slate-900">
         {commands.map(command => (
-          <div
+          <li
             key={command.name}
-            className="flex flex-col gap-2 rounded-xl border border-slate-800 bg-slate-900/50 px-5 py-4 backdrop-blur-sm transition-colors hover:border-slate-700 sm:flex-row sm:items-center sm:gap-6"
+            className="flex flex-col gap-1.5 px-5 py-4 sm:flex-row sm:items-center sm:gap-6 sm:px-6"
           >
-            <div className="flex items-center gap-2 sm:w-44 sm:shrink-0">
-              <code className="font-mono text-sm text-blue-300">{command.name}</code>
-              {command.premium && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-300">
-                  <Zap className="h-3 w-3" />
+            <div className="flex items-center gap-2 sm:w-52 sm:shrink-0">
+              <code className="whitespace-nowrap font-mono text-blue-300 text-sm">
+                {command.name}
+              </code>
+              {/* A self-host has no plans: every server there has every command. */}
+              {command.premium && isPublicInstance && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-medium text-[11px] text-amber-300">
+                  <Zap aria-hidden className="size-3" />
                   Premium
                 </span>
               )}
             </div>
-            <p className="text-sm text-slate-400">{command.description}</p>
-          </div>
+            <p className="text-slate-400 text-sm">{command.description}</p>
+          </li>
         ))}
-      </div>
-    </section>
+      </ul>
+    </SplitSection>
   );
 }

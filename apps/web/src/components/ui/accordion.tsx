@@ -44,21 +44,41 @@ function AccordionTrigger({
   );
 }
 
+/**
+ * `forceMount` keeps a closed answer in the DOM, so crawlers and find-in-page see it. Radix then
+ * never re-renders with the measured height its keyframes need, and hiding the node with
+ * `display: none` skips the close, so a force-mounted panel animates its rows instead: a grid
+ * row from 0fr to 1fr needs no measured height.
+ */
 function AccordionContent({
   className,
   children,
+  forceMount,
   ...props
 }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
+  const body = <div className={cn('pt-0 pb-4', className)}>{children}</div>;
+  if (!forceMount) {
+    return (
+      <AccordionPrimitive.Content
+        data-slot="accordion-content"
+        className="data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden text-sm"
+        {...props}
+      >
+        {body}
+      </AccordionPrimitive.Content>
+    );
+  }
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className={cn(
-        'data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down overflow-hidden text-sm',
-        props.forceMount && 'data-[state=closed]:hidden'
-      )}
+      forceMount
+      className="group/content text-sm"
       {...props}
     >
-      <div className={cn('pt-0 pb-4', className)}>{children}</div>
+      {/* The rows animate on a child: Radix zeroes the content node's transition while it measures. */}
+      <div className="invisible grid grid-rows-[0fr] transition-[grid-template-rows,visibility] duration-200 ease-out group-data-[state=open]/content:visible group-data-[state=open]/content:grid-rows-[1fr] motion-reduce:transition-none">
+        <div className="min-h-0 overflow-hidden">{body}</div>
+      </div>
     </AccordionPrimitive.Content>
   );
 }
