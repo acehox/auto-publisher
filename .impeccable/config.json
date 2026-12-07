@@ -5,5 +5,18 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": ["apps/web/src/app/globals.css"],
+        "createdAt": "2026-12-07T10:40:01.332Z",
+        "reason": "user confirmed: keep the bot icon's gradient on hero, premium heading and prices (2026-12-07)"
+      }
+    ]
   }
 }
