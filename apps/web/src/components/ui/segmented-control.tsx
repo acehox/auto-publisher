@@ -20,6 +20,8 @@ interface SegmentedControlProps<T extends string> {
   onChange: (value: T) => void;
   disabled?: boolean;
   size?: 'sm' | 'md';
+  /** `neutral` keeps the selection grey, for a card whose only blue must be its main button. */
+  tone?: 'blue' | 'neutral';
   className?: string;
 }
 
@@ -30,12 +32,14 @@ export function SegmentedControl<T extends string>({
   onChange,
   disabled = false,
   size = 'md',
+  tone = 'blue',
   className,
 }: SegmentedControlProps<T>) {
   return (
     <div
       className={cn(
-        'inline-flex rounded-lg border border-slate-700 bg-slate-800/50 p-0.5',
+        'inline-flex rounded-lg border p-0.5',
+        tone === 'blue' ? 'border-slate-700 bg-slate-800/50' : 'border-slate-800 bg-slate-950',
         className
       )}
     >
@@ -53,7 +57,7 @@ export function SegmentedControl<T extends string>({
               'inline-flex items-center gap-2 rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
               size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-sm',
               active
-                ? 'bg-blue-600 text-white'
+                ? cn('text-white', tone === 'blue' ? 'bg-blue-600' : 'bg-slate-700')
                 : 'text-slate-400 hover:text-slate-200 disabled:hover:text-slate-400'
             )}
           >

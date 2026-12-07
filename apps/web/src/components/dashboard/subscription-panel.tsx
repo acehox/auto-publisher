@@ -11,9 +11,9 @@ import { LegacyMigrateModal } from '@/components/dashboard/legacy-migrate-modal'
 import { NoticeStrip } from '@/components/dashboard/notice-strip';
 import { PageHeader } from '@/components/dashboard/page-header';
 import { shouldOfferWithdrawal, WithdrawalPanel } from '@/components/dashboard/withdrawal-panel';
-import { PlanComparisonTable } from '@/components/plan-comparison-table';
 import { PlanFeatureText } from '@/components/plan-feature-text';
-import { PromoBanner } from '@/components/promo-banner';
+import { PlanPrice } from '@/components/plan-price';
+import { PromoCodeButton } from '@/components/promo-code-button';
 import { useLegacySunsetLabel, useSiteConfig } from '@/components/site-config-context';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -24,10 +24,14 @@ import type { SubscriptionData, SubscriptionDetail } from '@/lib/api/types';
 import { guildIconUrl } from '@/lib/discord';
 import { PREMIUM_PLAN_FEATURES } from '@/lib/plans';
 import {
+  BILLING_INTERVAL_LABELS,
   PREMIUM_TRIAL_DAYS,
   PREMIUM_YEARLY_SAVINGS_PERCENT,
   planPriceDisplay,
+  renewalTerms,
+  trialDisclosure,
 } from '@/lib/pricing';
+import { promoHeadline, promoTerms } from '@/lib/promo';
 import { useSubscriptionDetail } from '@/lib/use-subscription-detail';
 import { cn, formatDate } from '@/lib/utils';
 
@@ -47,8 +51,6 @@ const statusBadges: Record<string, { label: string; className: string }> = {
 
 const badgeBase =
   'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium';
-
-const intervalLabels: Record<string, string> = { month: 'Monthly', year: 'Yearly' };
 
 /**
  * One column and one card at every breakpoint. Dropping the desktop two-column
@@ -73,6 +75,7 @@ export function SubscriptionPanel({ guildId, guildName, subscription }: Subscrip
       <PageHeader
         title="Subscription"
         meta={entitled ? undefined : 'Each server is billed separately.'}
+        aside={entitled ? undefined : <ChannelUsage />}
       />
 
       {entitled ? (
@@ -91,7 +94,7 @@ export function SubscriptionPanel({ guildId, guildName, subscription }: Subscrip
   );
 }
 
-/** Shared card chrome: the blue→purple hairline is the Premium marker. */
+/** The entitled card's chrome: the blue→purple hairline marks a running subscription. */
 function PremiumCard({ children }: { children: React.ReactNode }) {
   return (
     <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
@@ -118,7 +121,7 @@ function BillingCard({
   const cancelScheduled = subscription.scheduledChange?.action === 'cancel';
   const badge = statusBadges[subscription.status] ?? statusBadges.active;
   const intervalLabel = subscription.billingInterval
-    ? intervalLabels[subscription.billingInterval]
+    ? BILLING_INTERVAL_LABELS[subscription.billingInterval]
     : null;
 
   const dateValue = cancelScheduled
@@ -139,7 +142,7 @@ function BillingCard({
     <PremiumCard>
       <div className="flex flex-wrap items-center gap-2.5">
         <h2 className="inline-flex items-center gap-1.5 text-base font-semibold text-white">
-          <Zap className="size-4" aria-hidden="true" />
+          <Zap className="size-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
           Premium
         </h2>
         <span className={cn(badgeBase, badge.className)}>{badge.label}</span>
@@ -228,7 +231,7 @@ function BillingCard({
       {/* States the effect positively rather than denying a refund — a
           disclaimer has to raise the idea in order to rule it out. */}
       <p className="text-xs leading-relaxed text-slate-500">
-        Cancelling stops renewals at the end of the period.{' '}
+        Canceling stops renewals at the end of the period.{' '}
         <Link href="/refunds" target="_blank" className="text-slate-400 hover:underline">
           Refunds &amp; Withdrawal Policy
         </Link>
@@ -238,13 +241,13 @@ function BillingCard({
 }
 
 const BILLING_INTERVAL_OPTIONS: SegmentedOption<BillingInterval>[] = [
-  { value: 'month', label: 'Monthly' },
+  { value: 'month', label: BILLING_INTERVAL_LABELS.month },
   {
     value: 'year',
-    ariaLabel: `Yearly, save ${PREMIUM_YEARLY_SAVINGS_PERCENT} percent`,
+    ariaLabel: `${BILLING_INTERVAL_LABELS.year}, save ${PREMIUM_YEARLY_SAVINGS_PERCENT} percent`,
     label: (
       <>
-        Yearly
+        {BILLING_INTERVAL_LABELS.year}
         <span className="text-green-400">&minus;{PREMIUM_YEARLY_SAVINGS_PERCENT}%</span>
       </>
     ),
@@ -252,16 +255,91 @@ const BILLING_INTERVAL_OPTIONS: SegmentedOption<BillingInterval>[] = [
 ];
 
 /**
- * The free state. Legal items keep a fixed order — price, trial disclosure,
- * comparison, terms checkbox, hrvatski notice, renewal terms, CTA, payment
- * reassurance — and the CTA stays pressable when the box is unticked, stating
- * the blocker underneath: a disabled button hides its reason, especially on touch.
+ * The one fact on this tab about THIS server rather than about the plans, and the
+ * reason the cap is worth paying to remove.
+ */
+function ChannelUsage() {
+  const { data } = useGuild();
+  // MIGRATION: a legacy server has no allowlist, so it has no usage against the cap.
+  const migrated = data.migrated;
+  const enabled = data.channels.filter(channel => channel.enabled).length;
+  const paused = data.channels.filter(channel => channel.hasSavedSetup).length;
+  const limit = data.channelLimit;
+  const atLimit = limit !== 0 && enabled >= limit;
+
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center gap-2.5">
+        <span>
+          {migrated ? (
+            <>
+              <span className="font-medium text-slate-200">
+                {enabled} of {limit}
+              </span>{' '}
+              channels enabled
+            </>
+          ) : (
+            `Legacy mode: ${data.channels.length} ${data.channels.length === 1 ? 'channel' : 'channels'} auto-publishing`
+          )}
+        </span>
+        <span className="h-1 w-16 overflow-hidden rounded-full bg-slate-800">
+          <span
+            className={cn(
+              'block h-full rounded-full',
+              !migrated || atLimit ? 'bg-amber-400' : 'bg-blue-500'
+            )}
+            style={{
+              width:
+                migrated && limit !== 0 ? `${Math.min(100, (enabled / limit) * 100)}%` : '100%',
+            }}
+          />
+        </span>
+      </div>
+      {migrated && paused > 0 && (
+        <p className="text-[11px] text-yellow-400">{Copy.channels.paused.count(paused)}</p>
+      )}
+    </div>
+  );
+}
+
+/** A labelled row: label beside the value from `sm` up, above it on phones. */
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5 px-5 py-4 sm:flex-row sm:gap-6">
+      <dt className="pt-0.5 text-xs font-medium text-slate-500 sm:w-32 sm:shrink-0">{label}</dt>
+      <dd className="min-w-0 flex-1">{children}</dd>
+    </div>
+  );
+}
+
+/** Renders nothing without an active promo, like `PromoBanner`. */
+function PromoRow() {
+  const { promo } = useSiteConfig();
+  if (!promo) return null;
+
+  return (
+    <Row label="Promo code">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <PromoCodeButton code={promo.code} compact />
+        <span className="text-xs text-slate-300">{promoHeadline(promo)}</span>
+      </div>
+      <p className="mt-1.5 text-xs text-slate-500">{promoTerms(promo)}</p>
+    </Row>
+  );
+}
+
+/**
+ * The free state: one card of labelled rows. Legal items keep a fixed order —
+ * price, trial disclosure, comparison, terms checkbox, hrvatski notice, renewal
+ * terms, CTA, payment reassurance — and the CTA stays pressable when the box is
+ * unticked or the server is unmigrated, stating the blocker instead: a disabled
+ * button hides its reason, especially on touch.
  */
 function UpgradeCard({ guildId, guildName }: { guildId: string; guildName: string }) {
   const { guild, data } = useGuild();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { freeChannelLimit, croatianVisitor } = useSiteConfig();
+  const { croatianVisitor } = useSiteConfig();
   const sunsetLabel = useLegacySunsetLabel();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState(false);
@@ -275,6 +353,7 @@ function UpgradeCard({ guildId, guildName }: { guildId: string; guildName: strin
     searchParams.get('upgrade') === 'month' ? 'month' : 'year'
   );
   const price = planPriceDisplay(billingInterval, croatianVisitor, data.eurPrices);
+  const trial = trialDisclosure({ kind: 'thisServer', price });
 
   // MIGRATION: Premium's value lives on registered channel rows that only exist
   // post-migration, so checkout is gated on it. Removed at sunset.
@@ -312,180 +391,163 @@ function UpgradeCard({ guildId, guildName }: { guildId: string; guildName: strin
     });
   }, [guild.id, guild.icon, guildName, billingInterval, migrated, acceptedTerms, router]);
 
-  const enabled = data.channels.filter(channel => channel.enabled).length;
-  const paused = data.channels.filter(channel => channel.hasSavedSetup).length;
-  const limit = data.channelLimit;
-  const atLimit = limit !== 0 && enabled >= limit;
-
   return (
     <div className="space-y-3.5">
-      {/* The one fact on this page about THIS server rather than about the
-          plans, and the reason the cap is worth paying to remove. */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-3">
-        <p className="text-xs text-slate-300">
-          {migrated
-            ? `${enabled} of ${limit} channels enabled`
-            : `Legacy mode: ${data.channels.length} ${data.channels.length === 1 ? 'channel' : 'channels'} auto-publishing`}
-        </p>
-        <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-800">
-          <div
-            className={cn('h-full', !migrated || atLimit ? 'bg-amber-400' : 'bg-blue-500')}
-            style={{
-              width:
-                migrated && limit !== 0 ? `${Math.min(100, (enabled / limit) * 100)}%` : '100%',
-            }}
-          />
-        </div>
-        {/* MIGRATION: a legacy guild has no allowlist, so nothing can be paused
-            over the cap — the echo would name a state it cannot be in. */}
-        {migrated && paused > 0 && (
-          <p className="mt-2 text-[11px] text-yellow-400">{Copy.channels.paused.count(paused)}</p>
-        )}
-      </div>
-
       {error && <NoticeStrip tone="red">Could not start checkout. Try again.</NoticeStrip>}
 
-      <PremiumCard>
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="flex-1 text-base font-semibold text-white">Premium</h2>
+      <section className="divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+          <h2 className="inline-flex items-center gap-1.5 text-base font-semibold text-white">
+            <Zap className="size-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
+            Premium
+          </h2>
           <SegmentedControl
             options={BILLING_INTERVAL_OPTIONS}
             value={billingInterval}
             onChange={setBillingInterval}
             size="sm"
+            tone="neutral"
           />
         </div>
 
-        <div>
-          <p className="flex items-baseline gap-1.5">
-            <span className="text-3xl font-semibold tracking-tight text-white">
-              {price.perMonth.usd}
-            </span>
-            {price.perMonth.eur && (
-              <span className="text-sm text-slate-400">({price.perMonth.eur})</span>
-            )}
-            <span className="text-xs text-slate-400">/ month</span>
-          </p>
-          <p className="mt-1.5 text-xs text-slate-500">{price.billing}</p>
-          {price.reference && <p className="mt-1.5 text-xs text-slate-500">{price.reference}</p>}
-          {/* The pre-contractual trial disclosure, and the reason the trial could
-              not ship without it: the 14-day withdrawal right stays a one-time
-              right only if the buyer is told at the point of purchase that
-              payment follows the free period. Absent that, a second right
-              attaches to the first real charge — a full refund for every buyer.
-              This is the last screen we own before Paddle takes over, so it
-              belongs beside the price and above the CTA, not on /terms.
+        <dl className="divide-y divide-slate-800">
+          <Row label="Price">
+            <PlanPrice price={price} size="md" />
+          </Row>
 
-              No first-charge DATE: this component server-renders first, so a
-              `Date.now() + 14d` label would hydrate to a different string, and
-              Paddle's overlay shows the exact date on the next screen. */}
+          {/* The last screen we own before Paddle takes over, so the disclosure sits beside
+              the price and above the CTA, not on /terms (see `trialDisclosure`). */}
           {trialAvailable && (
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-              After the {PREMIUM_TRIAL_DAYS}-day trial, {price.charge} per {billingInterval} is
-              charged automatically.
-            </p>
+            <Row label="Free trial">
+              <p className="text-sm leading-relaxed text-slate-200">
+                {trial.offer} {trial.afterTrial}
+              </p>
+            </Row>
           )}
-        </div>
 
-        <PromoBanner />
-
-        <PlanComparisonTable compact freeChannelLimit={freeChannelLimit} />
-
-        {/* MIGRATION: said once, in the card that is blocked, with the step as
-            its button. Removed at sunset. */}
-        {!migrated && (
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-500/35 bg-amber-500/5 px-3.5 py-3">
-            <p className="min-w-42 flex-1 text-xs leading-snug text-slate-200">
-              To upgrade, migrate this server first. Legacy mode ends on {sunsetLabel}.
-            </p>
-            <Button
-              size="sm"
-              onClick={() => setMigrateOpen(true)}
-              className="bg-amber-500 text-slate-950 hover:bg-amber-400"
+          <Row label="Includes">
+            <ul className="grid gap-x-6 gap-y-1.5 text-sm text-slate-200 sm:grid-cols-2">
+              {PREMIUM_PLAN_FEATURES.map(feature => (
+                <li key={feature.id} className="flex items-center gap-2">
+                  <Check className="size-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                  {feature.name}
+                </li>
+              ))}
+            </ul>
+            {/* A new tab, like the policy links, so reading it keeps the chosen
+                interval and the tick. */}
+            <Link
+              href="/premium#compare"
+              target="_blank"
+              className="mt-2.5 inline-flex items-center gap-1 text-xs text-blue-400 hover:underline"
             >
-              {Copy.legacy.migrateNow}
-            </Button>
-          </div>
-        )}
+              Compare Free and Premium
+              <ExternalLink className="size-3" aria-hidden="true" />
+            </Link>
+          </Row>
 
-        {/* Paddle's seller policy requires acceptance BEFORE purchase and the
-            overlay has no field for it, so the gate lives here. The server
-            requires it too; this checkbox is the disclosure, not the
-            enforcement. Absent while unmigrated — there is nothing to accept
-            until checkout is reachable. Links open in a new tab so reading them
-            doesn't discard the chosen interval or the tick. */}
-        {migrated && (
-          <div className="space-y-2">
-            <div className="flex items-start gap-2.5">
-              <Checkbox
-                id="accept-terms"
-                checked={acceptedTerms}
-                onCheckedChange={checked => {
-                  setAcceptedTerms(checked === true);
-                  if (checked === true) setTermsError(false);
-                }}
-                className="mt-0.5"
-              />
-              <label
-                htmlFor="accept-terms"
-                className="cursor-pointer text-xs leading-relaxed text-slate-300"
-              >
-                I have read and agree to the{' '}
-                <Link href="/terms" target="_blank" className="text-blue-400 hover:underline">
-                  Terms of Service
-                </Link>{' '}
-                and the{' '}
-                <Link href="/refunds" target="_blank" className="text-blue-400 hover:underline">
-                  Refunds &amp; Withdrawal Policy
-                </Link>
-              </label>
-            </div>
-            {/* ZZP čl. 60 st. 9's Croatian notice, given a labelled home of its
-                own so the statutory language link no longer collides with the
-                two policy links. Deliberately OUTSIDE the checkbox label: that
-                sentence is simultaneously the Paddle acceptance disclosure and
-                must not be re-worded. */}
-            <p className="pl-6.5 text-[11px] text-slate-500">
-              Croatian-language consumer notice:{' '}
-              <Link href="/hr" target="_blank" hrefLang="hr" lang="hr" className="hover:underline">
-                hrvatski
-              </Link>
-            </p>
-          </div>
-        )}
+          <PromoRow />
+        </dl>
 
-        <div className="space-y-2">
-          {/* Duration and termination terms (ZZP čl. 74 st. 1 → čl. 60 st. 1 t. 21/22) are
-              owed right before the order in both states, so this line is not trial-gated. */}
-          <p className="text-center text-xs text-slate-400">
-            Renews every {billingInterval} until you cancel. Cancel any time; it takes effect at the
-            end of the current billing period.
-          </p>
-          {termsError && (
-            <p className="flex items-center justify-center gap-1.5 text-center text-xs text-red-400">
-              <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
-              To continue, please accept the terms above.
-            </p>
-          )}
-          <Button
-            className="w-full"
-            size="lg"
-            onClick={handleUpgrade}
-            disabled={isPending || !migrated}
-          >
-            {isPending && <Loader2 className="size-4 animate-spin" />}
-            {trialAvailable ? `Start ${PREMIUM_TRIAL_DAYS}-day free trial` : 'Upgrade to Premium'}
-          </Button>
+        <div className="space-y-3 px-5 py-5">
+          {/* MIGRATION: said once, in the card that is blocked, with the step as
+              its button. Removed at sunset. */}
           {!migrated && (
-            <p className="text-center text-[11px] text-red-300">
-              Premium is available only after you migrate this server.
+            <NoticeStrip
+              tone="amber"
+              className="bg-slate-950"
+              actions={
+                <Button
+                  size="sm"
+                  onClick={() => setMigrateOpen(true)}
+                  className="bg-amber-500 text-slate-950 hover:bg-amber-400"
+                >
+                  {Copy.legacy.migrateNow}
+                </Button>
+              }
+            >
+              <span className="text-xs">
+                To upgrade, migrate this server first. Legacy mode ends on {sunsetLabel}.
+              </span>
+            </NoticeStrip>
+          )}
+
+          {/* Paddle's seller policy requires acceptance BEFORE purchase and the
+              overlay has no field for it, so the gate lives here. The server
+              requires it too; this checkbox is the disclosure, not the
+              enforcement. Absent while unmigrated — there is nothing to accept
+              until checkout is reachable. Links open in a new tab so reading them
+              doesn't discard the chosen interval or the tick. */}
+          {migrated && (
+            <div className="space-y-2">
+              <div className="flex items-start gap-2.5">
+                <Checkbox
+                  id="accept-terms"
+                  checked={acceptedTerms}
+                  onCheckedChange={checked => {
+                    setAcceptedTerms(checked === true);
+                    if (checked === true) setTermsError(false);
+                  }}
+                  className="mt-0.5"
+                />
+                <label
+                  htmlFor="accept-terms"
+                  className="cursor-pointer text-xs leading-relaxed text-slate-300"
+                >
+                  I have read and agree to the{' '}
+                  <Link href="/terms" target="_blank" className="text-blue-400 hover:underline">
+                    Terms of Service
+                  </Link>{' '}
+                  and the{' '}
+                  <Link href="/refunds" target="_blank" className="text-blue-400 hover:underline">
+                    Refunds &amp; Withdrawal Policy
+                  </Link>
+                </label>
+              </div>
+              {/* ZZP čl. 60 st. 9's Croatian notice, given a labelled home of its
+                  own so the statutory language link no longer collides with the
+                  two policy links. Deliberately OUTSIDE the checkbox label: that
+                  sentence is simultaneously the Paddle acceptance disclosure and
+                  must not be re-worded. */}
+              <p className="pl-6.5 text-[11px] text-slate-500">
+                Croatian-language consumer notice:{' '}
+                <Link
+                  href="/hr"
+                  target="_blank"
+                  hrefLang="hr"
+                  lang="hr"
+                  className="text-slate-400 underline decoration-slate-600 underline-offset-2 hover:text-slate-200"
+                >
+                  hrvatski
+                </Link>
+              </p>
+            </div>
+          )}
+
+          {/* Owed in both states, so not trial-gated. */}
+          <p className="text-xs leading-relaxed text-slate-400">{renewalTerms(billingInterval)}</p>
+          {termsError && (
+            <p className="flex items-center gap-1.5 text-xs text-red-400">
+              <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
+              To continue, accept the terms above.
             </p>
           )}
-          <p className="text-center text-[11px] text-slate-500">
-            Secure payment via Paddle. Card or another method available in your country.
-          </p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <Button
+              className="w-full sm:w-auto"
+              size="lg"
+              onClick={handleUpgrade}
+              disabled={isPending}
+            >
+              {isPending && <Loader2 className="size-4 animate-spin" />}
+              {trialAvailable ? `Start ${PREMIUM_TRIAL_DAYS}-day free trial` : 'Upgrade to Premium'}
+            </Button>
+            <p className="text-[11px] text-slate-500">
+              Secure payment via Paddle. Card or another method available in your country.
+            </p>
+          </div>
         </div>
-      </PremiumCard>
+      </section>
 
       {migrateOpen && (
         <LegacyMigrateModal

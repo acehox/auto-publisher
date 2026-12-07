@@ -4,8 +4,16 @@ import { Check, Copy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 
-/** The promo code as one copyable control. */
-export function PromoCodeButton({ code, className }: { code: string; className?: string }) {
+/** The promo code as one copyable control. `compact` drops the Copy label, for a row of small text. */
+export function PromoCodeButton({
+  code,
+  compact = false,
+  className,
+}: {
+  code: string;
+  compact?: boolean;
+  className?: string;
+}) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -30,18 +38,26 @@ export function PromoCodeButton({ code, className }: { code: string; className?:
         onClick={copyCode}
         aria-label={`Copy code ${code}`}
         className={cn(
-          'inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-dashed border-green-400/50 bg-slate-950/60 px-3 py-2 text-sm font-semibold text-green-300 transition-colors hover:border-green-400 hover:text-green-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400',
+          'inline-flex cursor-pointer items-center border border-dashed border-yellow-500/50 bg-slate-950/60 font-semibold text-amber-300 transition-colors hover:border-yellow-500 hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-400',
+          compact
+            ? 'min-h-8 gap-1.5 rounded-md px-2 py-1 text-[11px]'
+            : 'min-h-11 gap-2.5 rounded-lg px-3 py-2 text-sm',
           className
         )}
       >
         <span className="select-all font-mono tracking-wide">{code}</span>
-        <span className="inline-flex items-center gap-1.5 border-l border-green-400/30 pl-2.5">
-          {copied ? (
-            <Check className="size-4" aria-hidden="true" />
-          ) : (
-            <Copy className="size-4" aria-hidden="true" />
+        <span
+          className={cn(
+            'inline-flex items-center gap-1.5',
+            !compact && 'border-l border-yellow-500/30 pl-2.5'
           )}
-          {copied ? 'Copied' : 'Copy'}
+        >
+          {copied ? (
+            <Check className={compact ? 'size-3' : 'size-4'} aria-hidden="true" />
+          ) : (
+            <Copy className={compact ? 'size-3' : 'size-4'} aria-hidden="true" />
+          )}
+          {!compact && (copied ? 'Copied' : 'Copy')}
         </span>
       </button>
       <span className="sr-only" role="status">
