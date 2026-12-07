@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: 'How It Works',
   alternates: { canonical: '/how-it-works' },
   description:
-    'Everything you need to set up Auto Publisher and keep your Discord announcements flowing, from your first invite to commands, permissions, and advanced filters.',
+    'Everything you need to set up Auto Publisher and keep your Discord announcements flowing, from your first invite to commands, permissions, and filters.',
 };
 
 /** Ordered as a message meets them. A self-host has no plans, so it gets no Premium wording. */
@@ -61,7 +61,7 @@ export default function HowItWorksPage() {
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4">How It Works</h1>
         <p className="text-lg sm:text-xl text-slate-400 mb-8">
           Everything you need to set up Auto Publisher and keep your announcements flowing, from
-          your first invite to commands, permissions, and advanced filters.
+          your first invite to commands, permissions, and filters.
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <InviteBotButton size="lg" showDashboardNudge>

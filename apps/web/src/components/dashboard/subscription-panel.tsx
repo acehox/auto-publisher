@@ -94,6 +94,9 @@ export function SubscriptionPanel({ guildId, guildName, subscription }: Subscrip
   );
 }
 
+const policyLinkClass =
+  'text-slate-200 underline decoration-slate-500 underline-offset-2 hover:text-white';
+
 function PremiumHeading() {
   return (
     <h2 className="inline-flex items-center gap-1.5 text-base font-semibold text-white">
@@ -442,7 +445,7 @@ function UpgradeCard({ guildId, guildName }: { guildId: string; guildName: strin
             <Link
               href="/premium#compare"
               target="_blank"
-              className="mt-2.5 inline-flex items-center gap-1 text-xs text-blue-400 hover:underline"
+              className="mt-2.5 inline-flex items-center gap-1 text-slate-400 text-xs underline decoration-slate-600 underline-offset-2 hover:text-slate-200"
             >
               Compare Free and Premium
               <ExternalLink className="size-3" aria-hidden="true" />
@@ -460,11 +463,7 @@ function UpgradeCard({ guildId, guildName }: { guildId: string; guildName: strin
               tone="amber"
               className="bg-slate-950"
               actions={
-                <Button
-                  size="sm"
-                  onClick={() => setMigrateOpen(true)}
-                  variant="warning"
-                >
+                <Button size="sm" onClick={() => setMigrateOpen(true)} variant="warning">
                   {Copy.legacy.migrateNow}
                 </Button>
               }
@@ -498,11 +497,11 @@ function UpgradeCard({ guildId, guildName }: { guildId: string; guildName: strin
                   className="cursor-pointer text-xs leading-relaxed text-slate-300"
                 >
                   I have read and agree to the{' '}
-                  <Link href="/terms" target="_blank" className="text-blue-400 hover:underline">
+                  <Link href="/terms" target="_blank" className={policyLinkClass}>
                     Terms of Service
                   </Link>{' '}
                   and the{' '}
-                  <Link href="/refunds" target="_blank" className="text-blue-400 hover:underline">
+                  <Link href="/refunds" target="_blank" className={policyLinkClass}>
                     Refunds &amp; Withdrawal Policy
                   </Link>
                 </label>

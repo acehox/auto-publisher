@@ -245,10 +245,7 @@ export default async function MigrationPage() {
         </div>
       </section>
 
-      <section
-        id="whats-new"
-        className="grid scroll-mt-24 gap-10 border-slate-800 border-t py-16 md:grid-cols-2 lg:gap-16"
-      >
+      <section id="whats-new" className="grid scroll-mt-24 gap-10 py-16 md:grid-cols-2 lg:gap-16">
         <div>
           <SectionHeading>What&apos;s new</SectionHeading>
           <p className="mt-4 max-w-[65ch] text-lg leading-relaxed text-slate-300">
