@@ -1,125 +1,95 @@
 'use client';
 
-import { ArrowRight, MessageCircle, Star, ThumbsUp } from 'lucide-react';
-import { motion } from 'motion/react';
 import Link from 'next/link';
+import { useRef } from 'react';
 import { useSiteConfig } from '@/components/site-config-context';
-import { links, PRODUCT_SUMMARY, PUBLIC_BOT_ID } from '@/lib/constants';
+import { links, PRODUCT_SUMMARY, PUBLIC_BOT_ID, values } from '@/lib/constants';
+import { cn, formatNumberFull } from '@/lib/utils';
+import { GravityStars } from '../animate-ui/components/backgrounds/gravity-stars';
 import { Button } from '../ui/button';
 import { HeroDemo } from './hero-demo';
+import { HeroNetwork } from './hero-network';
 import { InviteBotButton } from './invite-bot-button';
 
-const secondaryCtaClass =
-  'rounded-lg border-slate-700 bg-slate-800/50 px-8 py-4 text-white transition-all hover:-translate-y-0.5 hover:bg-slate-800';
+// The background repeats this frame and grid, so the network's origin lands on the mock-up at every
+// width without measuring it.
+const frameClass = 'mx-auto max-w-7xl px-4 pt-32 pb-24 sm:px-6 lg:px-8 lg:pt-40';
+const gridClass = 'grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:gap-16';
 
+const secondaryCtaClass =
+  'rounded-lg border-slate-700 bg-transparent px-6 text-slate-200 hover:bg-slate-800 hover:text-white';
+
+/**
+ * The server count lives here and nowhere else on the page: a quantified claim has to be one we
+ * can evidence (UCPD Art 6), and Discord's developer terms prohibit misrepresenting the app.
+ * Nothing measures uptime or published messages, so neither can be claimed.
+ */
 export function Hero() {
   // The top.gg page belongs to the public bot, so a differently-configured copy does not link it.
   const showVote = useSiteConfig().botId === PUBLIC_BOT_ID;
+  const headingEndRef = useRef<HTMLSpanElement>(null);
 
   return (
-    <section id="home" className="relative mx-auto max-w-7xl px-4 pt-32 pb-20 sm:px-6 lg:px-8">
-      <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-15">
-        {/* Left column */}
-        <div className="relative z-10 text-center lg:text-left">
-          {/* Headline with word-by-word animation */}
-          <h1 className="mb-6 text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
-            <motion.span
-              initial={{ opacity: 0, filter: 'blur(4px)', y: 10 }}
-              animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-              transition={{
-                duration: 0.2,
-                delay: 0.05 * 0.05,
-                ease: 'easeInOut',
-              }}
-              className="mr-2 inline-block"
-            >
-              Your announcements,
-            </motion.span>
-            <motion.span
-              initial={{ opacity: 0, filter: 'blur(4px)', y: 10 }}
-              animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-              transition={{
-                duration: 0.2,
-                delay: 0.05 + 1 * 0.05,
-                ease: 'easeInOut',
-              }}
-              className="inline-block bg-linear-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent"
-            >
+    <section id="home" className="relative isolate">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        {/* Masked off the copy, where a passing star reads as a stray mark in the text. */}
+        <GravityStars className="absolute inset-0 text-slate-400 [mask-image:linear-gradient(to_bottom,transparent_45%,black_75%)] lg:[mask-image:linear-gradient(to_right,transparent_30%,black_60%)]" />
+        {/* Below lg the mock-up stacks under the copy, where the curves would cross the text. */}
+        <div className={cn(frameClass, gridClass, 'hidden h-full lg:grid')}>
+          <div className="relative col-start-2">
+            <HeroNetwork source={headingEndRef} />
+          </div>
+        </div>
+      </div>
+
+      <div className={cn(frameClass, gridClass, 'items-center')}>
+        <div>
+          <h1 className="text-balance font-bold text-[2.75rem] text-white leading-[1.08] tracking-[-0.02em] sm:text-6xl lg:text-[4.25rem]">
+            Your announcements,{' '}
+            <span ref={headingEndRef} className="text-brand-gradient">
               published automatically.
-            </motion.span>
+            </span>
           </h1>
 
-          {/* Subtext */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2, delay: 0.4 }}
-            className="mb-10 max-w-2xl text-lg text-slate-300 sm:text-xl lg:mx-0 mx-auto"
-          >
+          <p className="mt-7 max-w-xl text-lg text-slate-300 leading-relaxed sm:text-xl">
             {PRODUCT_SUMMARY} Publish everything, or only what matches your filters.
-          </motion.p>
+          </p>
 
-          {/* CTAs */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2, delay: 0.5 }}
-            className="flex flex-col items-center gap-4 sm:flex-row lg:justify-start justify-center"
-          >
-            <InviteBotButton
-              size="xl"
-              className="group rounded-lg border-0 bg-linear-to-r from-blue-500 to-blue-600 px-8 py-4 text-white shadow-lg shadow-blue-500/30 transition-all hover:-translate-y-0.5 hover:from-blue-600 hover:to-blue-700 hover:shadow-blue-500/50"
-              showDashboardNudge
-            >
+          <div className="mt-10 flex flex-wrap items-center gap-3">
+            <InviteBotButton size="xl" className="rounded-lg px-8" showDashboardNudge>
               Invite Bot
-              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
             </InviteBotButton>
-
             {showVote && (
               <Button variant="outline" size="xl" className={secondaryCtaClass} asChild>
                 <Link href={links.topggVote} target="_blank" rel="noopener noreferrer">
-                  <ThumbsUp className="h-5 w-5" />
                   Vote
                 </Link>
               </Button>
             )}
-
             <Button variant="outline" size="xl" className={secondaryCtaClass} asChild>
               <Link href={links.githubRepo} target="_blank" rel="noopener noreferrer">
-                <Star className="h-5 w-5" />
                 Star on GitHub
               </Link>
             </Button>
-          </motion.div>
+          </div>
 
-          {/* Support link */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, delay: 0.6 }}
-            className="mt-8"
-          >
+          <p className="mt-10 text-slate-400 text-sm">
+            Trusted by{' '}
+            <span className="font-semibold text-white">
+              {formatNumberFull(values.activeServers)}
+            </span>{' '}
+            servers.{' '}
             <Link
               href={links.discordSupportServer}
               target="_blank"
-              className="group inline-flex items-center gap-2 text-slate-400 transition-colors hover:text-blue-400"
+              className="text-slate-300 underline decoration-slate-600 underline-offset-4 transition-colors hover:text-white hover:decoration-slate-300"
             >
-              <MessageCircle className="h-4 w-4" />
-              <span className="text-sm">Need help? Join our support server</span>
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              Need help? Join our support server
             </Link>
-          </motion.div>
+          </p>
         </div>
 
-        {/* Right column: animated demo */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="relative z-10"
-        >
-          <HeroDemo />
-        </motion.div>
+        <HeroDemo />
       </div>
     </section>
   );
