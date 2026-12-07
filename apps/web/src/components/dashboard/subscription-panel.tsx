@@ -94,6 +94,15 @@ export function SubscriptionPanel({ guildId, guildName, subscription }: Subscrip
   );
 }
 
+function PremiumHeading() {
+  return (
+    <h2 className="inline-flex items-center gap-1.5 text-base font-semibold text-white">
+      <Zap className="size-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
+      Premium
+    </h2>
+  );
+}
+
 /** The entitled card's chrome: the blue→purple hairline marks a running subscription. */
 function PremiumCard({ children }: { children: React.ReactNode }) {
   return (
@@ -141,10 +150,7 @@ function BillingCard({
   return (
     <PremiumCard>
       <div className="flex flex-wrap items-center gap-2.5">
-        <h2 className="inline-flex items-center gap-1.5 text-base font-semibold text-white">
-          <Zap className="size-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
-          Premium
-        </h2>
+        <PremiumHeading />
         <span className={cn(badgeBase, badge.className)}>{badge.label}</span>
         {intervalLabel && (
           <span className={cn(badgeBase, 'border-slate-700 text-slate-400')}>{intervalLabel}</span>
@@ -397,10 +403,7 @@ function UpgradeCard({ guildId, guildName }: { guildId: string; guildName: strin
 
       <section className="divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-900">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-          <h2 className="inline-flex items-center gap-1.5 text-base font-semibold text-white">
-            <Zap className="size-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
-            Premium
-          </h2>
+          <PremiumHeading />
           <SegmentedControl
             options={BILLING_INTERVAL_OPTIONS}
             value={billingInterval}

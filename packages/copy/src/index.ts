@@ -34,17 +34,20 @@ export type OverLimitState = 'on' | 'off' | 'upsell';
  * The limit is Discord's 10/hour/channel sublimit; only Rollover publishes the
  * excess after it resets.
  */
+const overLimitLead = 'Discord limits each channel to 10 published messages per hour.';
+
 const publishing = {
   overLimit: {
+    lead: overLimitLead,
+
     body: (state: OverLimitState): string => {
-      const limit = 'Discord limits each channel to 10 published messages per hour.';
       switch (state) {
         case 'on':
-          return `${limit} Messages beyond that limit are published automatically after the limit resets, in the order they were posted, for up to 24 hours.`;
+          return `${overLimitLead} Messages beyond that limit are published automatically after the limit resets, in the order they were posted, for up to 24 hours.`;
         case 'off':
-          return `${limit} Messages beyond that limit are not published. Turn on ${rolloverName} to publish them automatically after the limit resets, in the order they were posted, for up to 24 hours.`;
+          return `${overLimitLead} Messages beyond that limit are not published. Turn on ${rolloverName} to publish them automatically after the limit resets, in the order they were posted, for up to 24 hours.`;
         case 'upsell':
-          return `${limit} Messages beyond that limit cannot be published. Premium publishes them automatically once the limit resets, in the order they were posted, for up to 24 hours.`;
+          return `${overLimitLead} Messages beyond that limit cannot be published. Premium publishes them automatically once the limit resets, in the order they were posted, for up to 24 hours.`;
       }
     },
 

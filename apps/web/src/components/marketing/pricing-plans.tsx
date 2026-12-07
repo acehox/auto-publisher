@@ -65,7 +65,7 @@ export function PricingPlans({
   );
 }
 
-/** `band` marks the highlighted plan: a coloured strip on top and the gradient CTA. */
+/** `band` marks the highlighted plan: a colored strip on top, a blue border and the brand CTA. */
 function PlanCard({
   band,
   badge,

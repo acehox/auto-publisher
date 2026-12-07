@@ -31,3 +31,10 @@ export function Published() {
     </span>
   );
 }
+
+/** The sample server shown in every channel-list picture. */
+export const SAMPLE_CHANNELS = [
+  { name: 'announcements', enabled: true },
+  { name: 'patch-notes', enabled: true },
+  { name: 'events', enabled: false },
+] as const;

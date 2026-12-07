@@ -1,14 +1,14 @@
 import { isPublicInstance } from '@ap/config';
 import { Copy } from '@ap/copy';
 import { Moon } from 'lucide-react';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { StatusDot } from '@/components/dashboard/notice-strip';
 import { Switch } from '@/components/ui/switch';
 import { FILTER_FIELDS, HOURLY_LIMIT, PREMIUM_FEATURES } from '@/lib/plans';
 import { channelLabel, cn } from '@/lib/utils';
 import { FeatureRow } from './feature-row';
-import { Published, Row } from './picture';
+import { Published, Row, SAMPLE_CHANNELS } from './picture';
+import { PremiumLink } from './premium-link';
 import { FilterPicture, RolloverPicture } from './premium-pictures';
 
 /** The picture alternates sides from `lg`, so each row is met on its own while scrolling. */
@@ -97,13 +97,7 @@ export function Features() {
       {isPublicInstance && (
         <p className="mt-20 text-slate-500 text-sm lg:mt-24">
           {PREMIUM_FEATURES.filters.name} and {PREMIUM_FEATURES.rollover.name} are part of{' '}
-          <Link
-            href="/premium"
-            className="underline decoration-slate-600 underline-offset-4 transition-colors hover:text-slate-300 hover:decoration-slate-400"
-          >
-            Premium
-          </Link>
-          .
+          <PremiumLink />.
         </p>
       )}
     </section>
@@ -118,16 +112,10 @@ function Command({ children }: { children: ReactNode }) {
   );
 }
 
-const channels = [
-  { name: 'announcements', enabled: true },
-  { name: 'patch-notes', enabled: true },
-  { name: 'events', enabled: false },
-];
-
 function ChannelsPicture() {
   return (
     <div className="divide-y divide-slate-800">
-      {channels.map(channel => (
+      {SAMPLE_CHANNELS.map(channel => (
         <Row key={channel.name} className={cn('sm:py-6', !channel.enabled && 'opacity-60')}>
           <div className="flex-1">
             <p className="font-semibold text-lg text-white sm:text-xl">

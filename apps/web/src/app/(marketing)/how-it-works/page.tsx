@@ -8,6 +8,7 @@ import { CommandsReference } from '@/components/marketing/commands-reference';
 import { FAQ } from '@/components/marketing/faq';
 import { HowItWorks } from '@/components/marketing/how-it-works';
 import { InviteBotButton } from '@/components/marketing/invite-bot-button';
+import { PremiumLink } from '@/components/marketing/premium-link';
 import { SplitSection } from '@/components/marketing/split-section';
 import { links } from '@/lib/constants';
 import { FILTER_FIELDS, HOURLY_LIMIT, PREMIUM_FEATURES } from '@/lib/plans';
@@ -18,15 +19,6 @@ export const metadata: Metadata = {
   description:
     'Everything you need to set up Auto Publisher and keep your Discord announcements flowing, from your first invite to commands, permissions, and advanced filters.',
 };
-
-const premiumLink = (
-  <Link
-    href="/premium"
-    className="underline decoration-slate-600 underline-offset-4 transition-colors hover:text-slate-300 hover:decoration-slate-400"
-  >
-    Premium
-  </Link>
-);
 
 /** Ordered as a message meets them. A self-host has no plans, so it gets no Premium wording. */
 const afterSetup: { icon: LucideIcon; title: string; body: ReactNode }[] = [
@@ -39,7 +31,7 @@ const afterSetup: { icon: LucideIcon; title: string; body: ReactNode }[] = [
         {isPublicInstance && (
           <>
             {' '}
-            {PREMIUM_FEATURES.filters.name} are part of {premiumLink}.
+            {PREMIUM_FEATURES.filters.name} are part of <PremiumLink />.
           </>
         )}
       </>

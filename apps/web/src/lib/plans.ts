@@ -15,8 +15,6 @@ import { Copy } from '@ap/copy';
 export const HOURLY_LIMIT = 10;
 export const ROLLOVER_MAX_HOURS = 24;
 
-export const HOURLY_LIMIT_SENTENCE = `Discord limits each channel to ${HOURLY_LIMIT} published messages per hour.`;
-
 const orList = (items: readonly string[]): string =>
   `${items.slice(0, -1).join(', ')} or ${items.at(-1)}`;
 
@@ -60,7 +58,7 @@ export const PREMIUM_FEATURES = {
     name: Copy.rollover.name,
     label: Copy.rollover.name,
     line: { emphasis: Copy.rollover.name, after: ": publish beyond Discord's hourly limit" },
-    body: `${HOURLY_LIMIT_SENTENCE} Premium publishes the rest once the limit resets.`,
+    body: `${Copy.publishing.overLimit.lead} Premium publishes the rest once the limit resets.`,
     points: ['In the order they were posted', `For up to ${ROLLOVER_MAX_HOURS} hours`],
   },
   filters: {

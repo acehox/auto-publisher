@@ -1,5 +1,6 @@
 'use client';
 
+import { Copy } from '@ap/copy';
 import { Check, CheckCheck, Hash, LoaderCircle, Megaphone, Newspaper } from 'lucide-react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import Image from 'next/image';
@@ -87,7 +88,7 @@ export function HeroDemo() {
                   <Hash className="size-4 text-slate-500" /> announcements
                 </div>
                 <div className="hidden rounded-md bg-green-400/10 px-2 py-0.5 text-[11px] font-medium text-green-300 sm:block">
-                  Auto-publishing
+                  {Copy.channels.status.publishing}
                 </div>
               </div>
 

@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   Terminal,
 } from 'lucide-react';
+import { Copy } from '@ap/copy';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -16,7 +17,7 @@ import { InviteBotButton } from '@/components/marketing/invite-bot-button';
 import { FilterPicture, RolloverPicture } from '@/components/marketing/premium-pictures';
 import { Button } from '@/components/ui/button';
 import { legacySunsetLabel, links } from '@/lib/constants';
-import { FILTER_SOURCES, HOURLY_LIMIT_SENTENCE, PREMIUM_FEATURES } from '@/lib/plans';
+import { FILTER_SOURCES, PREMIUM_FEATURES } from '@/lib/plans';
 import { getSiteConfig } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 
@@ -292,7 +293,7 @@ export default async function MigrationPage() {
                 layout="stacked"
                 eyebrow={rollover.label}
                 title="Busy channels keep publishing"
-                body={`${HOURLY_LIMIT_SENTENCE} ${rollover.name} publishes the rest once the limit resets, in the order they were posted.`}
+                body={`${Copy.publishing.overLimit.lead} ${rollover.name} publishes the rest once the limit resets, in the order they were posted.`}
                 picture={<RolloverPicture />}
               />
               <FeatureRow
