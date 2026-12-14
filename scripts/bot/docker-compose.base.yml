@@ -77,7 +77,7 @@ services:
       start_period: 30s
 
   redis:
-    image: redis:8.10-alpine
+    image: redis:8.12-alpine
     restart: unless-stopped
     ports:
       # Loopback-bound deliberately: a bare `6379:6379` publishes on every interface,
