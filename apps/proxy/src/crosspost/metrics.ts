@@ -11,13 +11,7 @@ const MAX_LATENCY_SAMPLES = 50_000;
 const CROSSPOST_ROUTE = '/channels/:id/messages/:id/crosspost';
 
 export type CrosspostOutcomeMetric =
-  | 'already_done'
-  | 'sublimit'
-  | 'blocked'
-  | 'rate_limited'
-  | 'retryable'
-  | 'released'
-  | 'expired';
+  'already_done' | 'sublimit' | 'blocked' | 'rate_limited' | 'retryable' | 'released' | 'expired';
 
 export type EnqueueRejectReason = GateRejectReason | 'queue_overloaded';
 

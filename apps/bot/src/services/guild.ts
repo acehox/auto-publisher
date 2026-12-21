@@ -55,8 +55,7 @@ const remove = async (guildId: Snowflake) => {
 const getFlags = (guildId: Snowflake) => Data.Cache.GuildFlags.get(guildId);
 
 export type RolloverWrite =
-  | { ok: true; rolloverEnabled: boolean }
-  | { ok: false; reason: 'premiumInactive' | 'failed' };
+  { ok: true; rolloverEnabled: boolean } | { ok: false; reason: 'premiumInactive' | 'failed' };
 
 /** `rolloverEnabled` is the backend's effective state after the write, never the one asked for. */
 const setRollover = async (guildId: Snowflake, enabled: boolean): Promise<RolloverWrite> => {

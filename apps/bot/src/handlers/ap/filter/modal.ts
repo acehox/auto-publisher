@@ -242,8 +242,7 @@ const buildValueLabel = (type: FilterType, options: FilterModalOptions): LabelBu
 };
 
 export type FilterModalValues =
-  | { valid: true; values: string[]; negate: boolean }
-  | { valid: false; error: string };
+  { valid: true; values: string[]; negate: boolean } | { valid: false; error: string };
 
 /** Comma-separated text input → trimmed, non-empty entries. */
 const splitList = (raw: string): string[] =>

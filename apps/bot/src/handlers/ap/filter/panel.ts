@@ -42,9 +42,7 @@ const EMPTY_ROLE_IDS: ReadonlySet<Snowflake> = new Set();
 
 /** Anything that can edit the panel message: the command, or a later component/modal ack. */
 type PanelResponder =
-  | Subcommand.ChatInputCommandInteraction
-  | MessageComponentInteraction
-  | ModalSubmitInteraction;
+  Subcommand.ChatInputCommandInteraction | MessageComponentInteraction | ModalSubmitInteraction;
 
 /** Why the panel has no rule to show: the channel isn't registered, or the read failed. */
 type PanelUnavailable = 'disabled' | 'unreadable';

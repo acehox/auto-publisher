@@ -66,8 +66,7 @@ export type DiscordUser = {
  * - `kind: 'transient'`: 429/5xx/network AND no last-known-good to fall back on.
  */
 export type UserFetchResult<T> =
-  | { ok: true; data: T; stale: boolean }
-  | { ok: false; kind: 'auth' | 'transient' };
+  { ok: true; data: T; stale: boolean } | { ok: false; kind: 'auth' | 'transient' };
 
 /** Per-token cache key for `/users/@me/guilds`. Namespaced by a token hash. */
 export function discordGuildsCacheKey(token: string): string {
