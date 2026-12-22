@@ -41,10 +41,7 @@ export type TransientErrorSentinel = typeof TRANSIENT_ERROR;
 
 /** Any non-data resolution of the streamed guild-detail promise. */
 export type GuildLoadFailure =
-  | AuthExpiredSentinel
-  | BotAbsentSentinel
-  | GuildUnavailableSentinel
-  | TransientErrorSentinel;
+  AuthExpiredSentinel | BotAbsentSentinel | GuildUnavailableSentinel | TransientErrorSentinel;
 
 export function isAuthExpired(value: unknown): value is AuthExpiredSentinel {
   return isRecord(value) && value.authExpired === true;
