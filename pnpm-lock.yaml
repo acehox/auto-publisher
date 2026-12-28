@@ -297,8 +297,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/validations
       '@sapphire/decorators':
-        specifier: ^6.2.0
-        version: 6.2.0
+        specifier: ^7.0.0
+        version: 7.0.0(@sapphire/framework@5.5.1)(discord.js@14.29.0)(lodash@4.18.1)
       '@sapphire/discord.js-utilities':
         specifier: ^7.3.3
         version: 7.3.3
@@ -336,8 +336,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/tsconfig
       '@sapphire/decorators':
-        specifier: ^6.2.0
-        version: 6.2.0
+        specifier: ^7.0.0
+        version: 7.0.0(@sapphire/framework@5.5.1)(discord.js@14.29.0)(lodash@4.18.1)
       '@sapphire/framework':
         specifier: ^5.5.1
         version: 5.5.1
@@ -2202,9 +2202,13 @@ packages:
     resolution: {integrity: sha512-cvGzxbba6sav2zZkH8GPf2oGk9yYoD5qrNWdu9fRehifgnFZJMV+nuy2nON2roRO4yQQ+v7MK/Pktl/HgfsUXg==}
     engines: {node: '>=v14.0.0', npm: '>=7.0.0'}
 
-  '@sapphire/decorators@6.2.0':
-    resolution: {integrity: sha512-st1DNDCNoZaZYz3fgCA99W87Bhe6XqM8y0G+Z9NBOBEqvOYkVNGcPMDrMiaZrPD9Z471k8fpLqJVUNSuWUx8Hg==}
-    engines: {node: '>=v14.0.0', npm: '>=7.0.0'}
+  '@sapphire/decorators@7.0.0':
+    resolution: {integrity: sha512-/AfLJ2Ok5Ghp6oKlXcf55whBKAWEX3CQyAsN8krMC1aYgnuL3vNImj5YUD89mcYNdfTLOMU1vztWeT5sJBt1Bg==}
+    engines: {node: '>=v24.0.0', npm: '>=11.0.0'}
+    peerDependencies:
+      '@sapphire/framework': '*'
+      discord.js: '*'
+      lodash: '*'
 
   '@sapphire/discord-utilities@3.5.0':
     resolution: {integrity: sha512-H4SY5KTVDZrqA5QG7ob6etwqhdOb3TRSY2wv56f0tiobUdIr0irlrYvdmr8Kg/FRxWU+aiHDIISWGG5vBuxOGw==}
@@ -5400,9 +5404,11 @@ snapshots:
 
   '@sapphire/async-queue@1.5.5': {}
 
-  '@sapphire/decorators@6.2.0':
+  '@sapphire/decorators@7.0.0(@sapphire/framework@5.5.1)(discord.js@14.29.0)(lodash@4.18.1)':
     dependencies:
-      tslib: 2.9.1
+      '@sapphire/framework': 5.5.1
+      discord.js: 14.29.0
+      lodash: 4.18.1
 
   '@sapphire/discord-utilities@3.5.0':
     dependencies:
