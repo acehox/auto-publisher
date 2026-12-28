@@ -18,7 +18,7 @@
     "@ap/logger": "workspace:*",
     "@ap/redis": "workspace:*",
     "@ap/tsconfig": "workspace:*",
-    "@sapphire/decorators": "^6.2.0",
+    "@sapphire/decorators": "^7.0.0",
     "@sapphire/framework": "^5.5.1",
     "discord.js": "^14.29.0"
   }
