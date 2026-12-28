@@ -24,13 +24,13 @@
     "@ap/utils": "workspace:*",
     "@ap/validations": "workspace:*",
     "@discordjs/rest": "^2.6.3",
-    "@paddle/paddle-node-sdk": "^3.12.0",
+    "@paddle/paddle-node-sdk": "^3.13.0",
     "@sapphire/snowflake": "^3.5.5",
     "cron": "^4.4.2",
-    "discord-api-types": "^0.38.60",
+    "discord-api-types": "^0.38.65",
     "drizzle-orm": "^0.45.4",
     "express": "^5.3.0",
-    "nodemailer": "^10.6.1",
+    "nodemailer": "^10.6.11",
     "zod": "^4.6.7"
   },
   "devDependencies": {
