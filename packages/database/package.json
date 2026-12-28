@@ -13,11 +13,11 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
-    "postgres": "^3.4.9"
+    "postgres": "^3.4.11"
   },
   "devDependencies": {
     "@ap/tsconfig": "workspace:*",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "drizzle-kit": "^0.31.11"
   }
 }

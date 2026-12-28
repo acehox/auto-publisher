@@ -27,10 +27,10 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
-    "@playwright/test": "^1.65.1",
-    "rimraf": "^6.1.4",
-    "supabase": "^3.4.0",
-    "turbo": "^2.11.13",
+    "@playwright/test": "^1.66.1",
+    "rimraf": "^6.1.6",
+    "supabase": "^3.8.0",
+    "turbo": "^2.11.17",
     "typescript": "7.0.2"
   },
   "packageManager": "pnpm@12.30.1",
