@@ -34,6 +34,12 @@
       "matchPackageNames": ["!typescript", "!@biomejs/biome", "!redis", "!pnpm"]
     },
     {
+      "description": "Sapphire packages depend on each other's majors, so a separate PR for each would install two copies side by side.",
+      "groupName": "sapphire",
+      "matchUpdateTypes": ["major"],
+      "matchPackageNames": ["@sapphire/**"]
+    },
+    {
       "description": "Redis data written by a newer minor will not load in an older one, so the bump cannot be rolled back.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["redis"],
