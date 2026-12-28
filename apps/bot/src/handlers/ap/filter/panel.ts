@@ -35,8 +35,6 @@ import {
 
 /** Must stay under the panel's idle window: a form outliving its panel submits into a corpse. */
 const MODAL_TIMEOUT_MS = 540_000;
-/** Discord kills an interaction token 15 min after its interaction, margin included. */
-const TOKEN_LIFETIME_MS = 870_000;
 
 const EMPTY_ROLE_IDS: ReadonlySet<Snowflake> = new Set();
 
@@ -125,14 +123,9 @@ export async function chatInputFilters(
   // after a dismissal, and so a rejected submission doesn't cost the pick.
   let pendingType: FilterType | null = null;
 
-  // The panel is edited through whichever interaction acked last: the command's own
-  // token would be older than 15 minutes by the time an idle panel expires.
+  // The panel is closed through the newest interaction, the one that last restarted the
+  // idle window, so its 15-minute token always outlives the window.
   let lastResponder: PanelResponder = interaction;
-  let responderMintedAt = interaction.createdTimestamp;
-
-  /** How long the panel can still be edited — and therefore retired — by its owner. */
-  const responderTimeLeft = (): number =>
-    Math.max(TOKEN_LIFETIME_MS - (Date.now() - responderMintedAt), 0);
 
   // Wired to the collector once the panel message exists. Modal submits are not
   // collector events, so a render has to defer the idle timeout by hand — a panel
@@ -146,8 +139,6 @@ export async function chatInputFilters(
   ): Promise<void> => {
     if (!source.deferred && !source.replied) await source.deferUpdate();
     await source.editReply(panelPayload(container));
-    lastResponder = source;
-    responderMintedAt = source.createdTimestamp;
     deferExpiry();
   };
 
@@ -248,6 +239,7 @@ export async function chatInputFilters(
     filterId?: string
   ): Promise<void> => {
     await submit.deferUpdate();
+    lastResponder = submit;
     if (await denyIfNotManager(submit)) return;
 
     const extracted = extractModalValues(submit, type);
@@ -438,7 +430,17 @@ export async function chatInputFilters(
 
     deferExpiry = () => collector.resetTimer();
 
+    // By message id: the original response of an interaction that opened a form or sent
+    // a notice is not the panel, but its token can still edit the panel it came from.
+    const replacePanel = async (container: ContainerBuilder): Promise<void> => {
+      await lastResponder
+        .editReply({ ...panelPayload(container), message: panel.id })
+        .catch(error => logger.debug(error, 'Failed to replace the filter panel'));
+    };
+
     collector.on('collect', async component => {
+      lastResponder = component;
+
       // The only trace a collector-driven panel leaves: a restart silently kills
       // every open one, and without this there is no way to tell that from a bug.
       logger.debug({ customId: component.customId }, 'Filter panel action');
@@ -456,31 +458,20 @@ export async function chatInputFilters(
           `${emojis.crossmark} Failed to complete that action. Run </ap filters:${interaction.commandId}> to try again.`
         );
 
-        // A modal ack spends `component` on a response that owns no message, so
-        // editing it would 404 — report through the panel's owner instead.
         if (component.replied) {
-          await lastResponder.editReply(panelPayload(failure)).catch(() => {});
+          await replacePanel(failure);
         } else {
           await showView(component, failure).catch(() => {});
         }
       }
-
-      // Collecting resets the idle window even on a branch that only opened a modal
-      // and never refreshed the responder. The panel can only be retired through that
-      // token, so it must never outlive it.
-      collector.resetTimer({ idle: Math.min(PANEL_IDLE_MS, responderTimeLeft()) });
     });
 
     collector.on('end', (_collected, reason) => {
       if (reason !== 'idle') return;
 
-      lastResponder
-        .editReply(
-          panelPayload(
-            buildPanelClosedNotice('filter editor', `</ap filters:${interaction.commandId}>`)
-          )
-        )
-        .catch(() => {});
+      void replacePanel(
+        buildPanelClosedNotice('filter editor', `</ap filters:${interaction.commandId}>`)
+      );
     });
   } catch (error) {
     logger.error(error, 'Failed to open the filters panel');
